@@ -1,0 +1,1394 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<title>Vestibular Exam Lab 2</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Barlow+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a dim exam-room console. Exam menu | live exam stage (canvas + text description) | clinical notebook. Referral slips are the one paper object. */
+:root{
+  --bg:#111b24; --panel:#18252f; --panel2:#1f303c; --line:#2e4454; --ctl:#7290a3; --text:#e3ecf1; --muted:#93a8b6;
+  --amber:#f0b23e; --cyan:#7ccfe3; --coral:#ee7a63; --green:#72c6a1; --paper:#efe8d8; --ink:#1f2a33; --inkm:#5b6a74;
+  --f-display:'Barlow Condensed','Arial Narrow',sans-serif;
+  --f-body:'Atkinson Hyperlegible',system-ui,sans-serif;
+  --f-mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
+  color-scheme:dark;
+}
+html,body{background:var(--bg);color:var(--text)}
+body{font-family:var(--f-body);font-size:15px;line-height:1.45;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 40px}
+*{box-sizing:border-box}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+[tabindex="-1"]:focus-visible{outline:2px dashed var(--cyan)}
+.vh{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.skip{position:absolute;left:16px;top:-80px;background:var(--amber);color:#1b1407;padding:8px 12px;border-radius:6px;font-weight:700;z-index:20}
+.skip:focus{top:8px}
+h1,h2,h3{font-family:var(--f-display);font-weight:700;letter-spacing:.01em;text-wrap:balance;margin:0}
+ul.plain{list-style:none;margin:0;padding:0}
+.top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-block:14px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.brand{font-family:var(--f-display);font-weight:700;font-size:22px;letter-spacing:.04em;text-transform:uppercase;display:flex;align-items:center;gap:10px}
+.brand i{display:inline-block;width:22px;height:22px;border-radius:50%;border:2px solid var(--amber);position:relative}
+.brand i::after{content:"";position:absolute;width:6px;height:6px;border-radius:50%;background:var(--amber);top:3px;left:6px}
+.top .who{flex:1 1 280px;min-width:0;overflow-wrap:anywhere;color:var(--muted);font-family:var(--f-mono);font-size:12px;margin:0}
+.top .who b{color:var(--text);font-family:var(--f-body);font-size:15px}
+.btn{border:1px solid var(--ctl);background:var(--panel2);padding:8px 14px;border-radius:6px;cursor:pointer;font-weight:700;font-size:14px}
+.btn:hover{border-color:var(--cyan)}
+.btn.primary{background:var(--amber);color:#1b1407;border-color:var(--amber)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent}
+.btn[aria-pressed="true"]{background:var(--cyan);color:#082029;border-color:var(--cyan)}
+.btn[aria-pressed="true"]::before{content:"✓ "}
+select{background:var(--panel2);border:1px solid var(--ctl);border-radius:6px;padding:7px 8px}
+.muted{color:var(--muted)}
+
+/* Home */
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:end;margin-bottom:26px}
+.hero h1{font-size:clamp(40px,7vw,76px);line-height:.92;text-transform:uppercase}
+.hero h1 span{color:var(--amber)}
+.hero p{max-width:60ch;color:var(--muted);margin:12px 0 0}
+.sech{font-family:var(--f-mono);font-weight:400;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.how{display:grid;gap:10px;font-size:14px}
+.how li{display:grid;grid-template-columns:36px 1fr;gap:10px;align-items:start}
+.how b.k{font-family:var(--f-mono);font-size:11px;border:1px solid var(--ctl);border-radius:4px;padding:3px 0;text-align:center;color:var(--amber)}
+.roster{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.slip{background:var(--paper);color:var(--ink);border-radius:3px;padding:16px 16px 14px;display:grid;gap:10px;position:relative;box-shadow:0 1px 0 rgba(0,0,0,.4),0 8px 22px rgba(0,0,0,.25);height:100%}
+.slip::before{content:"";position:absolute;inset:0 0 auto 0;height:6px;background:repeating-linear-gradient(90deg,var(--coral) 0 10px,transparent 10px 16px);opacity:.8}
+.slip :focus-visible{outline-color:var(--ink)}
+.slip .hd{display:flex;justify-content:space-between;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--inkm);margin-top:4px}
+.slip h3{font-size:26px;line-height:1}
+.slip .demo{font-family:var(--f-mono);font-size:12px;color:var(--inkm);margin:0}
+.slip .rx{border:1px dashed #8a7f6a;padding:8px 10px;font-size:13px;margin:0}
+.slip .rx b{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.06em;display:block;color:var(--inkm)}
+.slip q{font-style:italic;font-size:14px}
+.slip .row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto}
+.slip .best{font-family:var(--f-mono);font-size:11px;color:var(--inkm)}
+.slip .btn{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+
+/* Exam */
+.viewh{font-size:22px;text-transform:uppercase;margin-bottom:12px}
+.exam{display:grid;grid-template-columns:230px minmax(0,1fr) 290px;gap:16px;align-items:start}
+.menu{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px;display:grid;gap:12px}
+.menu h2,.menu h3,.notes h2{font-family:var(--f-mono);font-weight:400;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:2px 4px 4px}
+.menu h2{color:var(--text)}
+.mi{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:none;border:1px solid transparent;border-radius:5px;padding:6px 8px;cursor:pointer;font-size:13.5px;line-height:1.2}
+.mi:hover{background:var(--panel2)}
+.mi[aria-current="true"]{border-color:var(--amber);background:var(--panel2)}
+.mi .st{flex:none;width:10px;height:10px;border-radius:50%;border:1.5px solid var(--muted)}
+.mi.done .st{background:var(--green);border-color:var(--green)}
+.mi .lk{margin-left:auto;font-family:var(--f-mono);font-size:10px;color:var(--muted)}
+.submit{width:100%}
+.stage{display:grid;gap:10px;min-width:0}
+.stagehead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline}
+.stagehead h2{font-size:28px;text-transform:uppercase}
+.stagehead .grp{font-family:var(--f-mono);font-size:11px;color:var(--amber);letter-spacing:.1em;text-transform:uppercase}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px}
+.tools label{color:var(--muted)}
+.prompt{background:var(--panel);border-left:3px solid var(--cyan);padding:10px 12px;border-radius:0 6px 6px 0;font-size:14px;min-height:44px}
+.prompt b{color:var(--amber)}
+.cvbox{position:relative;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#0d151c}
+canvas#cv{display:block;width:100%;height:auto;aspect-ratio:800/480;touch-action:none;cursor:crosshair}
+.htmlstage{padding:16px}
+.descbox{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:14px}
+.descbox h3{font-family:var(--f-mono);font-weight:400;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
+.descbox p{margin:0 0 4px;max-width:80ch}
+.status{margin:0;min-height:1.5em;font-weight:700;color:var(--amber)}
+.pad{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.pad button{min-width:84px;padding:10px 12px;border-radius:6px;border:1px solid var(--ctl);background:var(--panel2);font-family:var(--f-mono);font-size:12px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+.pad button.hit{background:var(--amber);color:#1b1407}
+.ctrl{display:grid;gap:10px}
+.ctrl .rowb{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.field{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ask{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;display:grid;gap:12px}
+.ask h3{font-size:20px;text-transform:uppercase;color:var(--amber)}
+fieldset.qg{border:0;margin:0;padding:0;display:grid;gap:6px}
+fieldset.qg legend{font-weight:700;font-size:14px;padding:0;margin-bottom:6px}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opt{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--ctl);background:var(--panel2);padding:6px 11px 6px 9px;border-radius:999px;cursor:pointer;font-size:13px}
+.opt input{accent-color:var(--cyan);margin:0;width:15px;height:15px}
+.opt:has(input:checked){background:var(--cyan);color:#082029;border-color:var(--cyan);font-weight:700}
+.opt:has(input:focus-visible){outline:3px solid var(--amber);outline-offset:2px}
+.formmsg{color:var(--coral);margin:0;min-height:1.2em;font-weight:700}
+.done-card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;display:grid;gap:6px;font-size:14px}
+.done-card h3{font-size:18px}
+.done-card .sc{font-family:var(--f-mono);font-size:12px;color:var(--green)}
+.done-card ul{margin:0;padding-left:18px;color:var(--muted)}
+.notes{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;display:grid;gap:12px;font-size:13px}
+.chart{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:12.5px;margin:0}
+.chart dt{color:var(--muted);font-family:var(--f-mono);font-size:11px;padding-top:1px}
+.chart dd{margin:0}
+.nlist{display:grid;gap:8px}
+.ni{border-top:1px solid var(--line);padding-top:8px}
+.ni b{display:block;font-size:13px}
+.ni span{color:var(--muted)}
+.ni .said{font-family:var(--f-mono);font-size:11px;color:var(--cyan);display:block;margin-top:2px}
+.hist{display:grid;gap:6px}
+.hist p{margin:0}
+.hist p i{color:var(--muted);font-style:normal;display:block;font-size:11.5px}
+
+.dx{grid-template-columns:minmax(0,1fr)}
+.dx h1{font-size:clamp(28px,9vw,44px);overflow-wrap:anywhere}
+.bars{min-width:min(260px,100%)}
+.bar{grid-template-columns:minmax(0,150px) 1fr 48px}
+fieldset.dxq,fieldset.qg{min-width:0}
+.opt{max-width:100%;overflow-wrap:anywhere}
+.ev label span{min-width:0;overflow-wrap:anywhere}
+.guide{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:0 12px;font-size:14px}
+.guide summary{cursor:pointer;padding:10px 0;font-weight:700;color:var(--amber)}
+.guide ul{margin:0 0 12px;padding-left:20px;display:grid;gap:6px;max-width:80ch}
+
+/* HTML stages */
+.qa{display:grid;gap:8px}
+.qbtn{display:block;width:100%;text-align:left;border:1px solid var(--ctl);background:var(--panel2);border-radius:6px;padding:9px 12px;cursor:pointer;font-size:14px}
+.qbtn[aria-expanded="true"]{border-color:var(--amber)}
+.qans{margin:4px 0 2px 12px;padding:8px 12px;border-left:2px solid var(--amber);font-size:14px;max-width:70ch}
+.chk{display:grid;gap:8px}
+.chkrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:6px;padding:10px 12px;background:var(--panel2)}
+.chkrow p{margin:4px 0 0;font-size:13.5px}
+.chkrow h3{font-family:var(--f-body);font-size:15px;letter-spacing:0}
+.chkrow .pos{color:var(--coral);font-weight:700}
+.gate{background:var(--panel);border:1px solid var(--coral);border-radius:8px;padding:16px;display:grid;gap:10px}
+.gate h3{font-size:22px}
+
+/* Dx + debrief */
+.dx{max-width:880px;display:grid;gap:18px}
+.dx h1{font-size:44px;text-transform:uppercase}
+.dx h2{font-size:24px}
+fieldset.dxq{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;display:grid;gap:8px;margin:0}
+fieldset.dxq legend{font-family:var(--f-display);font-weight:700;font-size:19px;padding:0 4px}
+.ev{display:grid;gap:6px}
+.ev label{display:grid;grid-template-columns:20px 1fr;gap:8px;align-items:start;font-size:13.5px;border-top:1px solid var(--line);padding-top:6px;cursor:pointer}
+.ev input{accent-color:var(--cyan);width:16px;height:16px;margin-top:2px}
+.ev label span i{color:var(--cyan);font-style:normal;font-family:var(--f-mono);font-size:11px}
+.score{display:flex;gap:24px;align-items:end;flex-wrap:wrap}
+.score .big{font-family:var(--f-display);font-size:96px;line-height:.85;color:var(--amber)}
+.score .grade{font-family:var(--f-mono);font-size:13px;color:var(--muted)}
+.bars{display:grid;gap:6px;min-width:260px;flex:1}
+.bar{display:grid;grid-template-columns:150px 1fr 48px;gap:10px;align-items:center;font-size:13px}
+.bar .tr{height:8px;background:var(--panel2);border-radius:4px;overflow:hidden;outline:1px solid var(--ctl)}
+.bar .tr i{display:block;height:100%;background:var(--cyan)}
+.bar .v{font-family:var(--f-mono);font-size:12px;text-align:right}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:400}
+td.ok{color:var(--green)} td.no{color:var(--coral)}
+.teach{background:var(--panel);border-left:3px solid var(--amber);padding:14px 16px;border-radius:0 8px 8px 0;max-width:75ch}
+.teach p{margin:0}
+.warn{color:var(--coral)}
+
+@media (max-width:1080px){
+  .exam{grid-template-columns:minmax(0,1fr)}
+  .menu{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+  .menu>h2,.menu>.submit{grid-column:1/-1}
+  .hero{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head><body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="top">
+  <div class="brand"><i aria-hidden="true"></i>Vestibular Exam Lab</div>
+  <p class="who" id="who"></p>
+  <button class="btn ghost" id="toRoster" type="button" hidden>Patient roster</button>
+</header>
+
+<main id="main" tabindex="-1">
+<section id="home" aria-labelledby="homeH">
+  <div class="hero">
+    <div>
+      <h1 id="homeH" tabindex="-1">Five patients.<br>One <span>referral.</span></h1>
+      <p>Every chart says the same thing: <em>“Dizziness and imbalance. Evaluate and treat.”</em> Take the history, perform each exam measure, record what the eyes actually do, then decide: what is it, which side, and do you treat or refer?</p>
+    </div>
+    <div>
+      <h2 class="sech">How to play</h2>
+      <ul class="plain how">
+        <li><b class="k" aria-hidden="true">◀ ▶</b><span>Arrow keys always mean the <b>patient’s</b> left and right. Every key also has an on-screen button below the exam view.</span></li>
+        <li><b class="k" aria-hidden="true">TAB</b><span>Everything works from the keyboard. Anything you can click or drag on the exam picture also has a button.</span></li>
+        <li><b class="k" aria-hidden="true">IR</b><span>Watch the goggle feed, or read the description under it. Name nystagmus by its fast phase; torsion is tracked by the landmark at the top of the iris. Goggle views add a teaching trace of the last 3 seconds.</span></li>
+        <li><b class="k" aria-hidden="true">?</b><span>Every measure has a <b>How to read this test</b> panel. It explains what each possible finding means, without telling you what this patient has.</span></li>
+        <li><b class="k" aria-hidden="true">ESC</b><span>Pause or resume any time. Choose extended timing to slow every timed task.</span></li>
+      </ul>
+    </div>
+  </div>
+  <h2 class="sech">Patient roster</h2>
+  <ul class="plain roster" id="roster"></ul>
+</section>
+
+<section id="exam" hidden aria-labelledby="examH">
+  <h1 id="examH" class="viewh" tabindex="-1">Exam room</h1>
+  <div class="exam">
+    <nav class="menu" id="menu" aria-labelledby="menuH"></nav>
+    <div class="stage">
+      <div class="stagehead"><h2 id="tTitle" tabindex="-1">Choose an exam measure</h2><span class="grp" id="tGroup"></span></div>
+      <div class="tools" role="group" aria-label="Timing and sound">
+        <button class="btn" type="button" id="pauseBtn" aria-pressed="false">Pause</button>
+        <label for="speedSel">Timing</label>
+        <select id="speedSel">
+          <option value="1">Standard</option>
+          <option value="0.5">Extended (half speed)</option>
+          <option value="0.25">Extra extended (quarter speed)</option>
+        </select>
+        <button class="btn" type="button" id="metroBtn" aria-pressed="false">Metronome sound</button>
+      </div>
+      <div class="prompt" id="prompt" aria-live="polite"></div>
+      <div class="cvbox"><canvas id="cv" width="800" height="480" role="img" aria-label="Exam view" aria-describedby="desc" tabindex="-1"></canvas><div class="htmlstage" id="hstage" hidden></div></div>
+      <div class="descbox" id="descbox"><h3>What’s on screen</h3><div id="desc"></div></div>
+      <details class="guide" id="guide" hidden><summary>How to read this test</summary><div id="guideBody"></div></details>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+      <div class="pad" id="pad" role="group" aria-label="Key controls"></div>
+      <div class="ctrl" id="ctrl"></div>
+    </div>
+    <aside class="notes" id="notes" aria-label="Chart and notebook"></aside>
+  </div>
+</section>
+
+<section id="dx" hidden aria-labelledby="dxH"><div class="dx" id="dxBox"></div></section>
+<section id="debrief" hidden aria-labelledby="dbH"><div class="dx" id="dbBox"></div></section>
+</main>
+<div id="announcer" class="vh" aria-live="polite"></div>
+
+<script>
+/* ================= CORE ================= */
+const W=800,H=480;
+const FB="'Atkinson Hyperlegible',system-ui,sans-serif",FD="'Barlow Condensed','Arial Narrow',sans-serif",FM="'JetBrains Mono',ui-monospace,monospace";
+const C={bg:'#0d151c',floor:'#142029',panel:'#18252f',line:'#2e4454',ctl:'#7290a3',text:'#e3ecf1',muted:'#93a8b6',amber:'#f0b23e',cyan:'#7ccfe3',coral:'#ee7a63',green:'#72c6a1',band:'#4a8f70',paper:'#efe8d8',ink:'#1f2a33',skin:'#c8956f',skin2:'#a77657',hair:'#3a2a22',gown:'#4c7690',hand:'#e2b893',mat:'#4d89a6',goggle:'#22282c'};
+const $=s=>document.querySelector(s);
+function el(t,c,h){const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;}
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,ease=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
+const sw=s=>s==='R'?'right':'left',SW=s=>s==='R'?'Right':'Left',opp=s=>s==='R'?'L':'R';
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const NOW=()=>performance.now()/1000;
+const RM=window.matchMedia?matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
+let RT=0,TS=1,PAUSED=false;
+const cv=$('#cv'),ctx=cv.getContext('2d');
+function sizeCanvas(){const d=Math.min(2.5,window.devicePixelRatio||1);cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);}
+sizeCanvas();addEventListener('resize',sizeCanvas);
+
+/* ================= DRAW HELPERS ================= */
+function T(c,s,x,y,o={}){c.save();c.font=`${o.w||400} ${o.size||14}px ${o.f||FB}`;c.fillStyle=o.c||C.text;c.textAlign=o.a||'left';c.textBaseline=o.b||'alphabetic';c.fillText(s,x,y);c.restore();}
+function rr(c,x,y,w,h,r){c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,r);else c.rect(x,y,w,h);}
+function bubble(c,text,x,y,o={}){c.save();c.font=`700 ${o.size||14}px ${FB}`;const w=c.measureText(text).width+20,h=30;let bx=clamp(x-w/2,6,W-w-6);rr(c,bx,y-h,w,h,8);c.fillStyle=o.bg||C.paper;c.fill();c.beginPath();c.moveTo(clamp(x,bx+10,bx+w-10)-6,y);c.lineTo(clamp(x,bx+10,bx+w-10)+6,y);c.lineTo(clamp(x,bx+10,bx+w-10),y+8);c.fill();c.fillStyle=o.c||C.ink;c.textBaseline='middle';c.fillText(text,bx+10,y-h/2+1);c.restore();}
+function bg(c,col){c.fillStyle=col||C.bg;c.fillRect(0,0,W,H);}
+function label(c,s,x,y,col,a){T(c,s,x,y,{f:FM,size:11,c:col||C.muted,a:a||'left'});}
+function cine(c,t,title){const h=RM.matches?24:Math.min(1,t*3)*24;c.fillStyle='#000';c.fillRect(0,0,W,h);c.fillRect(0,H-h,W,h);if(title&&h>20)T(c,title,W/2,17,{f:FM,size:11,c:C.amber,a:'center'});}
+function fmtClock(t){const m=Math.floor(t/60),s=Math.floor(t%60);return `${m}:${String(s).padStart(2,'0')}`;}
+function track(c,x,y,w,h){c.fillStyle='#1d2c37';rr(c,x,y,w,h,h/2);c.fill();c.strokeStyle=C.ctl;c.lineWidth=1;rr(c,x,y,w,h,h/2);c.stroke();}
+/* Eye: gx,gy = gaze in patient frame (+x = patient's right, +y = up). tor + = top pole toward patient's right. */
+function drawEye(c,x,y,r,gx,gy,tor,o={}){
+  c.save();const ir=o.ir;
+  c.beginPath();c.ellipse(x,y,r,r*0.62,0,0,Math.PI*2);c.fillStyle=ir?'#bfc4c6':'#f4efe6';c.fill();
+  c.save();c.clip();
+  if(!ir){c.strokeStyle='rgba(200,80,70,.35)';c.lineWidth=1;c.beginPath();c.moveTo(x-r*0.95,y-r*0.1);c.quadraticCurveTo(x-r*0.7,y-r*0.25,x-r*0.6,y-r*0.05);c.stroke();}
+  const ix=x-gx*r*0.55,iy=y-gy*r*0.42,R=r*0.45;
+  c.beginPath();c.arc(ix,iy,R,0,Math.PI*2);c.fillStyle=ir?'#5f6568':(o.iris||'#5a4433');c.fill();
+  c.strokeStyle=ir?'rgba(20,20,20,.45)':'rgba(25,15,8,.4)';c.lineWidth=Math.max(1,r/40);
+  for(let i=0;i<20;i++){const a=i/20*Math.PI*2-tor;c.beginPath();c.moveTo(ix+Math.cos(a)*R*0.48,iy+Math.sin(a)*R*0.48);c.lineTo(ix+Math.cos(a)*R*0.96,iy+Math.sin(a)*R*0.96);c.stroke();}
+  c.beginPath();c.arc(ix,iy,R*0.42,0,Math.PI*2);c.fillStyle='#070707';c.fill();
+  const a=-tor,lx=ix+Math.sin(a)*R*0.74,ly=iy-Math.cos(a)*R*0.74;
+  c.beginPath();c.arc(lx,ly,Math.max(2,R*0.14),0,Math.PI*2);c.fillStyle=ir?'#ffffff':'#f0c64e';c.fill();
+  c.beginPath();c.arc(ix-R*0.25,iy-R*0.25,Math.max(1.5,R*0.1),0,Math.PI*2);c.fillStyle='rgba(255,255,255,.85)';c.fill();
+  c.restore();
+  c.beginPath();c.ellipse(x,y,r,r*0.62,0,0,Math.PI*2);c.lineWidth=Math.max(1.5,r/22);c.strokeStyle=ir?'#1c1c1c':'#4e3324';c.stroke();
+  c.restore();
+}
+/* Face-on view (you are facing the patient: patient's right is on YOUR left). yaw in degrees, + = toward patient's right */
+function drawFace(c,cx,cy,s,o={}){
+  const pd=(o.pitch||0)*s,yr=(o.yaw||0)*Math.PI/180,fx=cx-Math.sin(yr)*s*0.42,hx=cx-Math.sin(yr)*s*0.12;
+  c.save();
+  c.fillStyle=C.gown;rr(c,cx-s*1.05,cy+s*0.78,s*2.1,s*0.9,s*0.35);c.fill();
+  c.fillStyle=C.skin2;c.fillRect(cx-s*0.2,cy+s*0.5,s*0.4,s*0.42);
+  const ew=s*0.11;
+  c.fillStyle=C.skin2;
+  c.beginPath();c.ellipse(hx-s*0.6+Math.max(0,Math.sin(yr))*s*0.05,cy,ew*(1-0.7*Math.max(0,-Math.sin(yr))),s*0.17,0,0,7);c.fill();
+  c.beginPath();c.ellipse(hx+s*0.6-Math.max(0,-Math.sin(yr))*s*0.05,cy,ew*(1-0.7*Math.max(0,Math.sin(yr))),s*0.17,0,0,7);c.fill();
+  c.beginPath();c.ellipse(hx,cy,s*0.6,s*0.76,0,0,7);c.fillStyle=C.skin;c.fill();
+  c.beginPath();c.ellipse(hx,cy-s*0.36,s*0.63,s*0.46+pd,0,Math.PI,0);c.fillStyle=o.hair||C.hair;c.fill();
+  const ey=cy-s*0.06+pd,sep=s*0.25*Math.cos(yr*0.6),er=s*0.135;
+  const eR=o.eR||{x:0,y:0,r:0},eL=o.eL||{x:0,y:0,r:0},g=o.g||{x:0,y:0,r:0};
+  c.strokeStyle=o.hair||C.hair;c.lineWidth=s*0.035;c.lineCap='round';
+  [[fx-sep,1],[fx+sep,-1]].forEach(([x])=>{c.beginPath();c.moveTo(x-er*0.9,ey-er*0.95);c.quadraticCurveTo(x,ey-er*1.35,x+er*0.9,ey-er*0.95);c.stroke();});
+  drawEye(c,fx-sep,ey,er,g.x+eR.x,g.y+eR.y,(g.r||0)+(eR.r||0));
+  drawEye(c,fx+sep,ey,er,g.x+eL.x,g.y+eL.y,(g.r||0)+(eL.r||0));
+  if(o.cover){const x=o.cover==='R'?fx-sep:fx+sep;c.fillStyle='#2a3640';rr(c,x-er*1.25,ey-er*1.1,er*2.5,er*2.2,6);c.fill();c.fillStyle='#3d4d59';c.fillRect(x-er*0.2,ey+er*1.1,er*0.4,s*0.6);}
+  if(o.goggles){c.fillStyle=C.goggle;rr(c,fx-sep-er*1.6,ey-er*1.4,sep*2+er*3.2,er*2.8,er*0.8);c.fill();c.strokeStyle=C.muted;c.lineWidth=1.5;c.stroke();c.fillStyle='#d23b2f';c.beginPath();c.arc(fx+sep+er*1.2,ey-er*0.9,3,0,7);c.fill();c.strokeStyle='#111';c.lineWidth=s*0.06;c.beginPath();c.moveTo(fx-sep-er*1.6,ey);c.lineTo(hx-s*0.6,ey);c.moveTo(fx+sep+er*1.6,ey);c.lineTo(hx+s*0.6,ey);c.stroke();}
+  c.fillStyle=C.skin2;c.beginPath();c.moveTo(fx,ey+er*0.4);c.lineTo(fx-s*0.07,cy+s*0.22+pd);c.lineTo(fx+s*0.07,cy+s*0.22+pd);c.closePath();c.fill();
+  c.strokeStyle='#7c4535';c.lineWidth=s*0.03;c.beginPath();c.moveTo(fx-s*0.14,cy+s*0.38+pd);c.quadraticCurveTo(fx,cy+s*(o.frown?0.33:0.43)+pd,fx+s*0.14,cy+s*0.38+pd);c.stroke();
+  if(o.labels!==false){label(c,'PT RIGHT',fx-sep,cy+s*0.66,C.muted,'center');label(c,'PT LEFT',fx+sep,cy+s*0.66,C.muted,'center');}
+  c.restore();
+  return {eyeR:[fx-sep,ey],eyeL:[fx+sep,ey],er};
+}
+/* Eye close-up panel (room light or infrared goggles) */
+function drawEyes(c,x,y,w,h,eR,eL,o={}){
+  c.save();rr(c,x,y,w,h,10);c.fillStyle=o.ir?'#050607':'#c8956f';c.fill();c.clip();
+  const r=Math.min(w/4.8,h/2.4);
+  drawEye(c,x+w*0.28,y+h*0.5,r,eR.x,eR.y,eR.r,{ir:o.ir});
+  drawEye(c,x+w*0.72,y+h*0.5,r,eL.x,eL.y,eL.r,{ir:o.ir});
+  if(o.cover){const cx2=o.cover==='R'?x+w*0.28:x+w*0.72;c.fillStyle='rgba(30,40,48,.92)';rr(c,cx2-r*1.15,y+4,r*2.3,h-8,8);c.fill();T(c,'COVERED',cx2,y+h*0.5+4,{f:FM,size:11,c:C.muted,a:'center'});}
+  if(o.ir){for(let yy=y;yy<y+h;yy+=3){c.fillStyle='rgba(255,255,255,0.03)';c.fillRect(x,yy,w,1);}
+    T(c,'● REC  IR · fixation blocked',x+12,y+20,{f:FM,size:11,c:'#ef6b5a'});}
+  else T(c,o.tag||'EYE ZOOM · room light',x+10,y+18,{f:FM,size:10,c:'#3a2418'});
+  label(c,'PT RIGHT EYE',x+w*0.28,y+h-10,o.ir?'#8b9396':'#3a2418','center');label(c,'PT LEFT EYE',x+w*0.72,y+h-10,o.ir?'#8b9396':'#3a2418','center');
+  if(o.clock!=null)T(c,fmtClock(o.clock),x+w-12,y+22,{a:'right',f:FM,size:16,w:600,c:'#f3f3f3'});
+  if(o.note)T(c,o.note,x+w/2,y+h-28,{a:'center',f:FM,size:11,c:o.ir?C.amber:'#3a2418'});
+  c.restore();
+  c.save();rr(c,x,y,w,h,10);c.strokeStyle=C.line;c.lineWidth=1.5;c.stroke();c.restore();
+}
+/* Top-down head (nose up = facing away from you; patient's right = screen right) */
+function drawTop(c,cx,cy,r,yaw,o={}){
+  const a=yaw*Math.PI/180;c.save();c.translate(cx,cy);
+  c.save();if(o.trunk)c.rotate(a);c.fillStyle=C.gown;c.beginPath();c.ellipse(0,r*0.55,r*2.1,r*0.75,0,0,7);c.fill();
+  if(o.arms){c.strokeStyle=C.skin;c.lineWidth=r*0.32;c.lineCap='round';c.beginPath();c.moveTo(-r*1.5,r*0.3);c.lineTo(-r*0.15,-r*3.1);c.moveTo(r*1.5,r*0.3);c.lineTo(r*0.15,-r*3.1);c.stroke();c.fillStyle=C.amber;c.beginPath();c.arc(0,-r*3.25,r*0.22,0,7);c.fill();}
+  c.restore();
+  c.rotate(a);
+  c.fillStyle=C.skin2;c.beginPath();c.ellipse(-r*0.98,0,r*0.16,r*0.3,0,0,7);c.ellipse(r*0.98,0,r*0.16,r*0.3,0,0,7);c.fill();
+  c.fillStyle=C.skin;c.beginPath();c.moveTo(-r*0.22,-r*0.9);c.lineTo(0,-r*1.32);c.lineTo(r*0.22,-r*0.9);c.fill();
+  c.fillStyle=o.hair||C.hair;c.beginPath();c.arc(0,0,r,0,7);c.fill();c.strokeStyle=C.muted;c.lineWidth=2;c.stroke();
+  c.fillStyle='rgba(255,255,255,.07)';c.beginPath();c.arc(-r*0.2,-r*0.2,r*0.5,0,7);c.fill();
+  if(o.goggles){c.fillStyle=C.goggle;rr(c,-r*0.75,-r*1.08,r*1.5,r*0.35,6);c.fill();c.strokeStyle=C.muted;c.lineWidth=1.5;c.stroke();c.strokeStyle='#111';c.lineWidth=4;c.beginPath();c.arc(0,0,r*0.97,Math.PI*1.15,Math.PI*1.85,true);c.stroke();}
+  if(o.hands){c.fillStyle=C.hand;c.strokeStyle='#8a6a52';c.lineWidth=1.5;[[-1],[1]].forEach(([sd])=>{if(o.hands[sd<0?'L':'R']){rr(c,sd*r*0.92-r*0.22,-r*0.55,r*0.44,r*1.0,r*0.2);c.fill();c.stroke();}});}
+  c.restore();
+  if(o.labels!==false){label(c,'PT LEFT',cx-r*2.3,cy+r*0.6,C.muted,'center');label(c,'PT RIGHT',cx+r*2.3,cy+r*0.6,C.muted,'center');}
+}
+
+/* Rhythm (head oscillation). State uses hysteresis so the on/off indicator cannot flicker. */
+function Rhythm(target,lo,hi){return{target,lo,hi,last:-1,lastKey:null,hz:0,presses:0,inBand:0,active:0,okS:false,
+  press(k){const t=RT;if(this.lastKey===k){this.last=t;return false;}if(this.last>=0){const iv=Math.max(0.04,t-this.last),h=1/(2*iv);this.hz=this.hz?this.hz*0.45+h*0.55:h;}this.lastKey=k;this.presses++;this.last=t;this.upd();return true;},
+  upd(){const m=0.12;if(this.okS){if(this.hz<this.lo-m||this.hz>this.hi+m)this.okS=false;}else if(this.hz>=this.lo&&this.hz<=this.hi)this.okS=true;},
+  live(){return this.last>=0&&RT-this.last<1/(2*this.target)*1.9+0.08;},
+  ok(){return this.live()&&this.okS;},
+  tick(dt){if(this.live()){this.active+=dt;if(this.ok())this.inBand+=dt;}else{this.hz=Math.max(0,this.hz-dt*3);this.okS=false;}},
+  frac(){return this.active?this.inBand/this.active:0;},
+  state(){return !this.live()?'not started':this.okS?'on rhythm':this.hz<this.target?'too slow':'too fast';}};}
+function drawRhythm(c,x,y,w,r,lbl){
+  const max=r.target*2,px=v=>x+clamp(v/max,0,1)*w;
+  T(c,lbl||'HEAD OSCILLATION',x,y-10,{f:FM,size:11,c:C.muted});
+  const mx0=x+w-110,mx1=x+w-6,my=y-14,b=(Math.cos(Math.PI*2*r.target*RT)+1)/2;
+  c.strokeStyle=C.ctl;c.lineWidth=2;c.beginPath();c.moveTo(mx0,my);c.lineTo(mx1,my);c.stroke();
+  c.fillStyle=C.ctl;c.fillRect(mx0-1,my-6,2,12);c.fillRect(mx1-1,my-6,2,12);
+  c.fillStyle=C.amber;c.beginPath();c.arc(lerp(mx0,mx1,b),my,6,0,7);c.fill();
+  label(c,`metronome ${r.target*120} bpm`,mx0-8,my+4,C.muted,'right');
+  track(c,x,y,w,14);c.fillStyle=C.band;c.fillRect(px(r.lo),y+1,px(r.hi)-px(r.lo),12);
+  c.fillStyle=C.text;c.beginPath();c.arc(px(r.hz),y+7,7,0,7);c.fill();c.strokeStyle=r.ok()?C.green:C.coral;c.lineWidth=3;c.stroke();
+  T(c,`${r.hz.toFixed(1)} Hz · target ${r.target} Hz · ${r.state()}`,x,y+32,{f:FM,size:12,c:r.ok()?C.green:C.text});
+}
+function gauge(c,x,y,w,v,max,lo,hi,lbl,wrong){const ok=v>=lo&&v<=hi&&!wrong;T(c,`${lbl}: ${Math.round(v)}°`,x,y-12,{f:FD,w:700,size:24,c:wrong?C.coral:ok?C.green:C.text});
+  track(c,x,y,w,16);c.fillStyle=C.band;c.fillRect(x+w*lo/max,y+1,w*(hi-lo)/max,14);
+  c.fillStyle=C.text;c.beginPath();c.arc(x+w*clamp(v/max,0,1),y+8,9,0,7);c.fill();c.strokeStyle=ok?C.green:C.amber;c.lineWidth=3;c.stroke();
+  T(c,wrong?'wrong direction':`target ${lo}–${hi}°`,x,y+38,{f:FM,size:11,c:wrong?C.coral:C.muted});}
+function progress(c,x,y,w,f,lbl,col){track(c,x,y,w,8);c.fillStyle=col||C.cyan;if(f>0){rr(c,x,y,Math.max(8,w*clamp(f,0,1)),8,4);c.fill();}if(lbl)T(c,lbl,x,y-6,{f:FM,size:11,c:C.muted});}
+/* Nystagmus engine. spec {h,v,tor,amp,rate,wave}: signs give the FAST phase direction in the patient frame.
+   Each beat is a slow drift (constant velocity for vestibular nystagmus, slowing for gaze-evoked 'exp') and a quick reset.
+   Stronger nystagmus beats bigger and faster; beats vary slightly, as real ones do. A 3 s history feeds the teaching trace. */
+const NY={ph:0,last:null,jit:1,jp:1,buf:[]};
+function nysReset(){NY.ph=0;NY.last=null;NY.buf=[];NY.jit=1;NY.jp=1;}
+function nys(spec,t,scale=1){
+  const dt=NY.last==null?0:clamp(t-NY.last,0,0.1);NY.last=t;let out={x:0,y:0,r:0};
+  const a=spec?(spec.amp||0)*scale:0;
+  if(a>=0.03){
+    NY.ph+=(spec.rate||2.5)*(0.6+0.4*Math.min(1,a))/NY.jp*dt;
+    if(NY.ph>=1){NY.ph-=Math.floor(NY.ph);NY.jit=0.86+Math.random()*0.28;NY.jp=0.9+Math.random()*0.2;}
+    const p=NY.ph,sl=0.84;let k;
+    if(p<sl){const u=p/sl;k=spec.wave==='exp'?(1-Math.exp(-3*u))/(1-Math.exp(-3)):u;}else k=1-ease((p-sl)/(1-sl));
+    const m=(k-0.5)*a*NY.jit;out={x:-(spec.h||0)*m*0.32,y:-(spec.v||0)*m*0.32,r:-(spec.tor||0)*m*0.42};
+  }else NY.ph=0;
+  if(dt>0){NY.buf.push([t,out.x,out.y,out.r]);while(NY.buf.length&&t-NY.buf[0][0]>3.2)NY.buf.shift();}
+  return out;
+}
+/* Teaching trace of the last 3 s of eye position, like a VNG tracing. Up on each row = toward the labelled direction. */
+function drawTrace(c,x,y,w,h){
+  c.save();rr(c,x,y,w,h,8);c.fillStyle='#070b0f';c.fill();c.strokeStyle=C.line;c.lineWidth=1.5;c.stroke();
+  const rows=[['Horizontal','↑ pt right',1],['Vertical','↑ up',2],['Torsion','↑ top to pt right',3]],top=y+20,rh=(h-26)/3,lx=x+86,pw=w-86-118,t1=NY.buf.length?NY.buf[NY.buf.length-1][0]:0;
+  T(c,'TEACHING TRACE · last 3 s · gradual slope = slow phase, steep jump = fast phase',x+10,y+14,{f:FM,size:10,c:C.muted});
+  rows.forEach(([n,d,ch],i)=>{const cy=top+rh*(i+0.5);T(c,n,x+10,cy+4,{f:FM,size:11,c:C.text});T(c,d,x+w-110,cy+4,{f:FM,size:10,c:C.muted});
+    c.strokeStyle='#22323d';c.lineWidth=1;c.beginPath();c.moveTo(lx,cy);c.lineTo(lx+pw,cy);c.stroke();
+    c.strokeStyle=C.cyan;c.lineWidth=1.8;c.lineJoin='round';c.beginPath();let on=false;
+    NY.buf.forEach(b=>{const px=lx+pw*(1-(t1-b[0])/3);if(px<lx)return;const py=cy-clamp(b[ch]/(ch===3?0.21:0.16),-1,1)*rh*0.42;on?c.lineTo(px,py):c.moveTo(px,py);on=true;});c.stroke();});
+  c.restore();}
+function addE(a,b){return{x:a.x+b.x,y:a.y+b.y,r:(a.r||0)+(b.r||0)};}
+function dirLabel(spec){if(!spec||!spec.amp)return'none';if(spec.v)return spec.v>0?'up':'down';if(spec.h)return spec.h>0?'R':'L';return'none';}
+/* Plain-language description of what the eyes are doing (what a sighted examiner sees, not the label) */
+function nysDesc(sp){
+  if(!sp||!sp.amp||sp.amp<0.06)return'The eyes are steady. No nystagmus is visible.';
+  const size=sp.amp>0.7?'large, brisk':sp.amp>0.35?'moderate':'small, faint';const bits=[];
+  if(sp.h)bits.push(`drift slowly toward the patient’s ${sp.h>0?'left':'right'}, then jerk quickly back toward the patient’s ${sp.h>0?'right':'left'}`);
+  if(sp.v)bits.push(`drift slowly ${sp.v>0?'downward':'upward'}, then jerk quickly ${sp.v>0?'upward':'downward'}`);
+  let t=`Both eyes ${bits.join(' and ')||'twist'}: ${size} beats, about ${((sp.rate||2.5)*(0.6+0.4*Math.min(1,sp.amp))*TS).toFixed(1)} per second.`;
+  if(sp.wave==='exp')t+=' Each slow drift starts fast and slows down as the eyes fall back toward center.';
+  if(sp.tor)t+=` With each quick jerk, the landmark at the top of the iris also twists toward the patient’s ${sp.tor>0?'right':'left'} ear.`;
+  return t;}
+
+/* ================= CASES ================= */
+const ROSTER=[
+ {id:'vn',name:'Rosa Delgado',age:46,sex:'F',job:'Middle school science teacher',cc:'“My vision jumps when I turn my head, and I’m off balance.”'},
+ {id:'stroke',name:'Gloria Tran',age:66,sex:'F',job:'Retired bookkeeper',cc:'“Everything is moving and I can’t walk straight.”'},
+ {id:'pc',name:'Harold Whitfield',age:71,sex:'M',job:'Retired mail carrier',cc:'“The room spins when I roll over in bed.”'},
+ {id:'bvh',name:'Walter Brooks',age:74,sex:'M',job:'Retired machinist',cc:'“Things bounce when I walk. The dark is the worst.”'},
+ {id:'hc',name:'Dana Okafor',age:58,sex:'F',job:'Accountant',cc:'“I’m afraid to roll over at night.”'}
+];
+const QS=[
+ {id:'describe',q:'Tell me what you mean by “dizzy” without using the word dizzy.'},
+ {id:'onset',q:'When did this start, and how did it come on?'},
+ {id:'duration',q:'How long do the symptoms last?'},
+ {id:'triggers',q:'What brings it on or makes it worse?'},
+ {id:'hearing',q:'Any hearing loss, ringing, or ear fullness?'},
+ {id:'neuro',q:'Any double vision, trouble speaking or swallowing, numbness, weakness, drop attacks, or severe headache?'},
+ {id:'meds',q:'What medications do you take? Anything for dizziness, and when was the last dose?'},
+ {id:'illness',q:'Any recent illness?'},
+ {id:'falls',q:'Any falls or near falls? Where, and what were you doing?'},
+ {id:'pmh',q:'What other medical history should I know about?'},
+ {id:'impact',q:'How is this affecting your daily life?'}
+];
+const KEYQ=['describe','onset','duration','triggers','hearing','neuro','meds'];
+const NONE={kind:'none'};
+const DX_OPTS=[['vn','Vestibular neuritis / unilateral vestibular hypofunction'],['bvh','Bilateral vestibular hypofunction'],['pc_can','Posterior canal BPPV — canalithiasis'],['pc_cup','Posterior canal BPPV — cupulolithiasis'],['ac','Anterior canal BPPV'],['hc_can','Lateral (horizontal) canal BPPV — canalithiasis'],['hc_cup','Lateral (horizontal) canal BPPV — cupulolithiasis'],['central','Central vestibular disorder — suspected posterior circulation stroke'],['men','Ménière’s disease'],['vm','Vestibular migraine'],['nonv','Non-vestibular dizziness (e.g., orthostatic)']];
+
+function buildCase(id){
+  const s=Math.random()<0.5?'R':'L',o=opp(s),hs=s==='R'?1:-1,a=sw(s),b=sw(o);
+  const F={s,rom:'full',dip:'none',pursuit:'smooth',skew:'none',gaze:()=>null,vorc:'steady',sacc:'accurate',verg:6,dva:{s:10,d:9},svor:{R:false,L:false},hit:{R:false,L:false},hsn:null,vib:null,ctsib:[30,30,30,30],ctAmp:1,fga:{score:27,turn:'Maintains a straight path with head turns.',dev:0,wob:0.1,speed:1},
+    safety:{rom:'Full, pain-free cervical AROM in all planes.',alar:'Negative — no excessive motion.',trans:'Negative — no symptoms or clunk.',ds:'Negative: no diplopia, dysarthria, dysphagia, drop attacks, or numbness.',vbi:'Negative. Remember that a negative test does not rule out vascular pathology.',flag:false},
+    pos:()=>NONE};
+  let chart,hist,key;
+  if(id==='vn'){
+    chart={dhi:52,abc:61};
+    Object.assign(F,{gaze:(pos,fix)=>{const d=-hs;let am=pos===d?1.0:pos===0?0.62:0;if(fix)am*=0.3;if(am<0.2)am=0;return am?{h:d,v:0,tor:d*0.45,amp:am,rate:2.6}:null;},
+      dva:{s:9,d:6},svor:{[s]:true,[o]:false},hit:{[s]:true,[o]:false},hsn:{h:-hs,v:0,tor:0,amp:0.95,rate:2.6},vib:{h:-hs,v:0,tor:0,amp:0.75,rate:2.6},
+      ctsib:[30,30,30,14],ctAmp:1.5,fga:{score:20,turn:`Slows and drifts toward the ${a} with horizontal head turns; no loss of balance.`,dev:hs*0.55,wob:0.25,speed:0.9}});
+    hist={describe:'Right now it’s more that things blur when I turn my head fast, and I feel off balance. At first the whole room was spinning nonstop.',
+      onset:'Ten days ago I woke up and the room was spinning. It didn’t stop for about three days. I threw up a lot and went to the ER.',
+      duration:`The constant spinning is gone. Now it’s a few seconds of blur or wobble whenever I turn my head quickly, especially to the ${a}.`,
+      triggers:'Quick head turns, turning around in the hallway at school, busy grocery store aisles. Lying still is fine now.',
+      hearing:'No. My hearing is fine — no ringing, no fullness.',
+      neuro:'No double vision, no trouble talking or swallowing, no numbness or weakness, no bad headache.',
+      meds:'The ER gave me meclizine. I took one last night before bed.',
+      illness:'I had a bad cold about two weeks before this started.',
+      falls:'No falls, but I hold the wall when I turn around.',
+      pmh:'Healthy otherwise. No migraines, no blood pressure problems. The CT in the ER was normal and they said it was probably an inner-ear virus.',
+      impact:'I’ve been out of work a week. I can’t manage a classroom when I can’t turn my head.'};
+    key={vest:'yes',loc:'peripheral',cat:'reduced',dx:'vn',side:s,action:['treat','comanage'],keyTests:['hit','gaze','hsn','dva','svor','vib','interview'],need:3,
+      next:`Gaze stabilization (VOR x1) and balance training; coordinate tapering meclizine with her physician.`,
+      teach:`Sudden, continuous vertigo for about three days after a viral illness, no hearing loss, and now brief head-movement–provoked blur: a <b>reduced (unilateral)</b> pattern. The nystagmus followed peripheral rules — direction-fixed ${b}-beating, stronger looking ${b} (Alexander’s law), seen in center and ${b} gaze (second degree), and suppressed by fixation. Head-shake nystagmus beat toward the more neurally active ${b} side. The head impulse to the ${a} produced a refixation saccade, which localizes the weak side, and dynamic visual acuity dropped 3 lines. HINTS is reassuring here: positive impulse, unidirectional nystagmus, no skew. Positional tests were negative. She took meclizine last night, which can dampen nystagmus — document it.`};
+  }
+  if(id==='pc'){
+    chart={dhi:34,abc:78};
+    Object.assign(F,{skew:'horizontal',dva:{s:10,d:9},ctsib:[30,30,30,26],fga:{score:25,turn:'Mild unsteadiness with vertical head turns; otherwise steady.',dev:0,wob:0.15,speed:0.95},
+      pos:(t,sd)=>(t!=='roll'&&sd===s)?{kind:'can',latency:4,dur:22,amp:1,spec:{h:0,v:1,tor:hs,rate:2.8}}:NONE});
+    hist={describe:'The room spins — hard — for a few seconds, then it settles.',onset:'Two weeks ago, rolling over in bed. Came out of nowhere.',duration:'Maybe 15 or 20 seconds. Under a minute for sure.',
+      triggers:`Rolling onto my ${a} side in bed, lying back in the dentist’s chair, looking up for a can on the top shelf. Sitting still I’m fine.`,
+      hearing:'Same as always — a little hard of hearing in both ears. Nothing new.',neuro:'No, none of that.',meds:'A blood pressure pill and a cholesterol pill. Nothing for dizziness.',illness:'No.',
+      falls:'Haven’t fallen. I’m a little wobbly for a while after a spell.',pmh:'High blood pressure, well controlled. Osteoporosis.',impact:'I’m scared to go to bed. I’ve been sleeping in my recliner.'};
+    key={vest:'yes',loc:'peripheral',cat:'distorted',dx:'pc_can',side:s,action:['treat'],keyTests:['dh','sl','interview','roll','hit'],need:2,
+      next:`Canalith repositioning (Epley) for the ${a} posterior canal, then recheck the ${a} Dix-Hallpike.`,
+      teach:`Seconds-long spinning triggered by rolling ${a} in bed and looking up is <b>distorted function (BPPV)</b>. The ${a} Dix-Hallpike and side-lying tests produced <b>upbeating</b> nystagmus with <b>torsion toward the ${a} ear</b> after a short latency, fading in under a minute: upbeat = posterior canal, torsion = ${a} side, latent and &lt;1 minute = canalithiasis. Oculomotor and head-impulse findings were normal. The horizontal refixation on cover-cross-cover is a common phoria; <i>vertical</i> refixation is the finding that worries us.`};
+  }
+  if(id==='hc'){
+    chart={dhi:46,abc:70};
+    Object.assign(F,{dva:{s:10,d:9},ctsib:[30,30,30,24],fga:{score:25,turn:'Steady with head turns; slight hesitation turning quickly.',dev:0,wob:0.15,speed:0.95},
+      pos:(t,sd)=>t==='roll'?{kind:'cup',latency:0,dur:999,amp:sd===s?0.45:1,spec:{h:sd==='R'?-1:1,v:0,tor:0,rate:2.8}}:NONE});
+    hist={describe:'Spinning — like the bed is turning sideways.',onset:'Five days ago, when I rolled over in bed.',
+      duration:'It keeps going as long as I stay turned. If I stay there it’s more than a minute — I have to roll back to stop it.',
+      triggers:`Rolling to either side in bed. Both are bad, but rolling onto my ${b} side is the worst. Lying flat on my back or sitting up is mostly okay.`,
+      hearing:'No changes.',neuro:'No, nothing like that.',meds:'Levothyroxine for my thyroid. Nothing for dizziness.',illness:'No.',falls:'No falls. I’ve been sleeping propped up on pillows.',pmh:'Hypothyroidism. Otherwise healthy.',impact:'I’m not sleeping. I’m afraid to roll over.'};
+    key={vest:'yes',loc:'peripheral',cat:'distorted',dx:'hc_cup',side:s,action:['treat'],keyTests:['roll','interview','dh','sl'],need:2,
+      next:`Lateral canal treatment for the ${a} side, then repeat the roll test to see whether the pattern converts.`,
+      teach:`Positional spinning rolling either way that lasts as long as she stays turned is <b>distorted function</b> in a horizontal canal. The supine roll test produced <b>immediate, persistent (&gt;1 minute)</b> nystagmus beating <b>away from the ground</b> on both sides — apogeotropic — which points to <b>cupulolithiasis</b>. With an apogeotropic pattern, the involved ear is the side with the <b>weaker</b> response: rolling ${a} was milder than rolling ${b}, so this is the <b>${a}</b> lateral canal. Her history agrees — rolling ${b} feels worst. Dix-Hallpikes were negative for vertical-torsional nystagmus.`};
+  }
+  if(id==='bvh'){
+    chart={dhi:58,abc:41};
+    Object.assign(F,{dva:{s:9,d:4},svor:{R:true,L:true},hit:{R:true,L:true},ctsib:[30,30,30,6],ctAmp:1.6,fga:{score:14,turn:'Slows, widens base, and staggers with head turns; needs contact guard.',dev:0,wob:0.9,speed:0.75}});
+    hist={describe:'It’s not spinning. Things bounce when I walk — I can’t read signs or recognize faces until I stop. And I’m unsteady.',
+      onset:'After the hospital last spring. I had a bone infection in my foot and was on IV antibiotics for weeks — gentamicin, I think. When I got home everything bounced.',
+      duration:'It’s there whenever I’m moving. It stops when I hold still.',triggers:'Walking, riding in the car on bumpy roads, and the dark. Getting up at night for the bathroom is the worst. Grass and gravel are hard.',
+      hearing:'About the same. Maybe a little ringing.',neuro:'No double vision, no slurred speech. My feet are a bit numb from the diabetes.',meds:'Metformin, a water pill, and a statin. Nothing for dizziness.',
+      illness:'Nothing recent.',falls:'Two falls in the last three months, both at night going to the bathroom.',pmh:'Type 2 diabetes with some numbness in my feet. The bone infection last spring.',impact:'I quit driving, and I don’t go out after dark anymore. My wife worries.'};
+    key={vest:'yes',loc:'peripheral',cat:'reduced',dx:'bvh',side:'B',action:['treat','comanage'],keyTests:['hit','dva','svor','ctsib','interview','fga'],need:3,
+      next:'Gaze stabilization within remaining function, substitution and balance training, night lighting, and fall-risk education.',
+      teach:`Chronic oscillopsia and imbalance — worse in the dark and on uneven ground — without spinning, after weeks of IV gentamicin: a <b>reduced, bilateral</b> pattern from ototoxicity. Head impulses produced refixation saccades to <b>both</b> sides, the slow VOR test showed corrective saccades in both directions, and dynamic visual acuity dropped 5 lines. There was no spontaneous or head-shake nystagmus because there is no left–right asymmetry. On the mCTSIB he lost balance within seconds on foam with eyes closed; his neuropathy leaves him even fewer systems to lean on.`};
+  }
+  if(id==='stroke'){
+    chart={dhi:72,abc:22};
+    Object.assign(F,{dip:'vertical',pursuit:'saccadic',skew:'vertical',skewEye:s,gaze:(pos)=>pos?{h:pos,v:0,tor:0,amp:0.8,rate:2.2,wave:'exp'}:null,vorc:'saccades',sacc:'overshoot',verg:11,dva:{s:8,d:6},
+      hsn:{h:0,v:-1,tor:0,amp:0.85,rate:2.4},ctsib:[30,16,8,3],ctAmp:2.2,fga:{score:8,turn:`Cannot hold a straight path; veers to the ${a} and needs minimal assist even before head turns.`,dev:hs*1.0,wob:0.8,speed:0.6},
+      safety:{rom:'Full cervical AROM; reports posterior neck and occipital ache.',alar:'Negative.',trans:'Negative.',ds:'POSITIVE: vertical diplopia and mild dysarthria. New severe occipital/posterior neck headache.',vbi:'Not performed — red flags are already present. A negative test would not rule out vascular pathology anyway.',flag:true},
+      pos:()=>({kind:'central',latency:0.5,dur:999,amp:0.7,spec:{h:0,v:-1,tor:0,rate:2.4}})});
+    hist={describe:'Everything is moving and I can’t walk straight. Sometimes I see two of things.',onset:'Five days ago, all at once while I was cooking. The room started spinning, I threw up, and I couldn’t stand without holding on.',
+      duration:'It never really goes away. A little better than the first day, but it’s there all the time — even lying still.',triggers:`It’s there no matter what. Walking is the hardest; I lean to the ${a}.`,
+      hearing:'No change in my hearing.',neuro:'My speech was slurred that first day and my daughter says it’s still a little off. I see double — one image above the other. And I’ve had a bad headache at the back of my head and neck.',
+      meds:'Urgent care gave me meclizine. I’m supposed to take a blood pressure pill but I don’t always. I smoke about half a pack a day.',illness:'No.',falls:'I would have fallen several times if my daughter wasn’t holding me.',
+      pmh:'High blood pressure, high cholesterol, smoker. Urgent care did a CT of my head, said it was normal and probably my inner ear.',impact:'I can’t do anything by myself right now. My daughter has been staying with me.'};
+    key={vest:'yes',loc:'central',cat:'central',dx:'central',side:'NA',action:['urgent'],keyTests:['hit','gaze','skew','interview','safety','hsn','vorc','pursuit','sacc','ctsib','fga'],need:3,
+      next:'Urgent medical referral (emergency department / neurology) before any vestibular treatment.',
+      teach:`Acute, continuous vertigo for five days with vertical diplopia, dysarthria, a new occipital headache, vascular risk factors, and severe truncal ataxia. <b>HINTS points to INFARCT</b>: the head impulse was <b>negative (normal)</b> despite constant vertigo, gaze-evoked nystagmus <b>changed direction</b> and did not suppress with fixation, and the cover test showed <b>vertical refixation (skew)</b>. Saccadic pursuit, impaired VOR cancellation, saccade overshoot, and vertical nystagmus after horizontal head-shake add to the central picture. A normal CT does not exclude a posterior fossa stroke. Her D’s made positional testing a no-fly zone. This is not a patient to treat first and watch.`};
+  }
+  const r=ROSTER.find(x=>x.id===id);
+  return{id,F,hist,key,chart:Object.assign({},r,chart)};
+}
+
+
+/* Generic reading guides: how to interpret each measure. They describe the test, not this patient. */
+const GUIDE={
+ interview:['Symptoms, tempo and circumstances sort most patients before you touch them.','Seconds of spinning with position changes suggests BPPV. Days of constant vertigo that settles into head-movement blur suggests a one-sided loss. Bouncing vision and imbalance without spinning suggests a two-sided loss.','Any of the D’s (diplopia, dysarthria, dysphagia, drop attacks), new severe headache or numbness points centrally and changes what you do next.','Vestibular suppressants such as meclizine can dampen nystagmus. Note the last dose.'],
+ safety:['Positional tests place the neck in rotation and extension, so screen range, the upper cervical ligaments and the D’s first.','A positive D’s screen is a reason not to do positional testing until the patient has been medically evaluated.','A negative vertebral artery test does not rule out vascular pathology.'],
+ htest:['Both eyes should reach the end of range together in every direction.','Double vision that is one image above the other is a vertical misalignment and raises concern for a central cause.'],
+ pursuit:['Normal pursuit is smooth. The eyes stay on a slow target without jumping.','Saccadic pursuit (falling behind, then catching up in small jumps) is a central sign. Moving the target too fast produces it in anyone, so keep the target slow.'],
+ skew:['Watch the eye you have just uncovered.','No movement is normal. A small horizontal refixation is a common phoria and is usually benign.','A vertical refixation is a skew deviation, a central sign and the “TS” of HINTS.'],
+ gaze:['Name nystagmus by its fast phase.','Peripheral pattern: beats in one direction only, gets stronger looking toward the fast phase (Alexander’s law), and gets smaller with fixation in room light. It beats away from the weaker ear.','Central pattern: changes direction with gaze (right-beating looking right, left-beating looking left), or is purely vertical or torsional, and does not suppress with fixation.'],
+ vorc:['The patient should be able to switch the VOR off and keep the eyes on thumbs that move with the head.','Eyes that slip off and need corrective saccades show impaired VOR cancellation, a central (cerebellar) sign.'],
+ sacc:['A normal saccade lands on the target in one jump.','Overshoot with a correction back (hypermetria) suggests a cerebellar problem. Give each saccade time to land before judging it.'],
+ verg:['Diplopia normally appears when the target is about 5–7 cm from the nose.','A break point farther out than 7 cm is convergence insufficiency. It is common after concussion and does not localize to the inner ear.'],
+ dva:['Compare the lowest line read with the head still against the lowest line read during 2 Hz head movement.','Losing 3 or more lines is abnormal and means the VOR is not keeping the eyes steady during head movement.','If the head slows down, the patient can use pursuit to read, and a real deficit is hidden.'],
+ svor:['At 2 Hz the eyes should stay on your nose.','A corrective saccade means the eyes were dragged with the head. The weak side is the side the head was turning toward when it happened. Saccades in both directions suggest a two-sided loss.'],
+ hit:['A quick, small, unpredictable turn tests the canal on the side the head turns toward.','Normal: the eyes stay on your nose. Abnormal: the eyes are carried with the head and then jump back (a corrective saccade). That means hypofunction on the side the head was turned toward.','In a patient with constant, acute vertigo, a normal head impulse is worrying. It is the “HI” of HINTS and points centrally.'],
+ hsn:['Block fixation first, or a peripheral nystagmus can be suppressed and missed.','Horizontal nystagmus after shaking beats toward the more active ear, away from the weak side.','Vertical nystagmus after a horizontal head-shake (“perverted” nystagmus) is a central sign. With an equal two-sided loss there is no asymmetry, so there is no nystagmus.'],
+ vib:['Vibration on either mastoid brings out a hidden asymmetry between the ears.','The nystagmus beats toward the stronger ear, away from the weak side, and looks the same whichever mastoid you vibrate.'],
+ ctsib:['Each condition removes a sense. Firm surface with eyes open leaves all three; foam with eyes closed leaves mostly the vestibular system.','Falling early on foam with eyes closed fits vestibular loss. Trouble in every condition, including the easy ones, fits a central problem or more than one system.'],
+ fga:['Head turns while walking demand a working VOR.','Slowing, drifting to one side or staggering with head turns fits vestibular loss. Being unable to hold a straight path even without head turns fits a central or severe problem. A score of 22 of 30 or less indicates fall risk.'],
+ dh:['Read the nystagmus by direction, torsion, onset and duration.','Up-beating with the top of the eye twisting toward the down ear: posterior canal of that ear. Down-beating with torsion: anterior canal.','A few seconds’ delay, a build-up and fade within a minute, a weaker response on repeat testing, and a brief reversal on sitting up: canalithiasis (loose debris). Immediate onset that persists while the position is held: cupulolithiasis.','Pure down-beating that starts at once, persists, does not fatigue and is not matched by strong vertigo is a central pattern.'],
+ sl:['The side-lying test loads the same canals as the Dix-Hallpike when the neck cannot extend. Read it the same way.','Up-beating with torsion toward the down ear: posterior canal of that ear. Latent, brief and fatiguing means canalithiasis. Immediate and persistent means cupulolithiasis.'],
+ roll:['The roll test checks the horizontal (lateral) canals. Compare the two sides.','Beating toward the ground on both sides (geotropic) and fading within a minute: canalithiasis. The affected ear is the side with the stronger response.','Beating away from the ground on both sides (apogeotropic) and persisting: cupulolithiasis. The affected ear is the side with the weaker response.'],
+};
+function setGuide(id){const d=$('#guide');const g=id&&GUIDE[id];d.hidden=!g;d.open=false;if(g)$('#guideBody').innerHTML='<ul>'+g.map(x=>`<li>${x}</li>`).join('')+'</ul>';}
+
+/* ================= STATE ================= */
+let CASE=null,S=null,G=null;
+const TESTS={};
+const GROUPS=[['Intake',['interview']],['Oculomotor',['htest','pursuit','skew','gaze','vorc','sacc','verg']],['Vestibular · gaze stability',['dva','svor','hit','hsn','vib']],['Balance & gait',['ctsib','fga']],['Positional',['safety','dh','sl','roll']]];
+const POS=['dh','sl','roll'];
+function loadBest(){try{return JSON.parse(localStorage.getItem('vel-best')||'{}');}catch(e){return{};}}
+function saveBest(id,v){try{const b=loadBest();if(!b[id]||v>b[id]){b[id]=v;localStorage.setItem('vel-best',JSON.stringify(b));}}catch(e){}}
+
+/* ---------- Announcements, focus, controls ---------- */
+let lastAnn={t:0,msg:''};
+function announce(msg){if(!msg)return;const examOn=!$('#exam').hidden;
+  if(examOn){const s=$('#status');const now=NOW();if(now-lastAnn.t<0.5&&lastAnn.msg!==msg)s.textContent=s.textContent+' '+msg;else s.textContent=msg===s.textContent?msg+' ':msg;lastAnn={t:now,msg};}
+  else{const a=$('#announcer'),p=el('p','',msg);a.append(p);while(a.children.length>3)a.firstChild.remove();}}
+function focusEl(e){if(!e)return;requestAnimationFrame(()=>e.focus({preventScroll:false}));}
+function show(id,nofocus){['home','exam','dx','debrief'].forEach(x=>$('#'+x).hidden=x!==id);$('#toRoster').hidden=id==='home';window.scrollTo(0,0);
+  if(nofocus)return;const h={home:'#homeH',exam:'#examH',dx:'#dxH',debrief:'#dbH'}[id];focusEl($(h));}
+function setPrompt(h){if($('#prompt').innerHTML!==h)$('#prompt').innerHTML=h;}
+function rememberFocus(box){const a=document.activeElement;return a&&box.contains(a)?(a.id||'__any'):null;}
+function restoreFocus(box,id){if(!id)return;const t=id!=='__any'&&document.getElementById(id);if(t&&box.contains(t)){t.focus();return;}
+  const f=$('#ctrl').querySelector('button,select,input')||$('#pad').querySelector('button');if(f)f.focus();else cv.focus();}
+function setCtrl(nodes){const c=$('#ctrl'),fid=rememberFocus(c);c.innerHTML='';(Array.isArray(nodes)?nodes:[nodes]).forEach(n=>n&&c.append(n));restoreFocus(c,fid);}
+function btn(lbl,fn,cls,o={}){const b=el('button','btn '+(cls||''),lbl);b.type='button';b.onclick=fn;if(o.id)b.id=o.id;if(o.pressed!=null)b.setAttribute('aria-pressed',o.pressed?'true':'false');if(o.label)b.setAttribute('aria-label',o.label);return b;}
+function row(...bs){const r=el('div','rowb');bs.forEach(b=>b&&r.append(b));return r;}
+const KEYNAME={ArrowLeft:'Left arrow',ArrowRight:'Right arrow',ArrowUp:'Up arrow',ArrowDown:'Down arrow',' ':'Space'};
+const KEYGLYPH={ArrowLeft:'◀',ArrowRight:'▶',ArrowUp:'▲',ArrowDown:'▼',' ':'␣'};
+const KEYDEF={ArrowLeft:'Patient’s left',ArrowRight:'Patient’s right',ArrowUp:'Up',ArrowDown:'Down',' ':'Space'};
+function setPad(keys){
+  const p=$('#pad'),fid=rememberFocus(p);p.innerHTML='';
+  (keys||[]).forEach(k=>{const txt=(G&&G.padLabels&&G.padLabels[k])||KEYDEF[k];const b=el('button','',`<span aria-hidden="true">${KEYGLYPH[k]} </span>${txt}<span class="vh"> (${KEYNAME[k]} key)</span>`);b.type='button';b.id='pad-'+(k===' '?'Space':k);
+    b.addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();b.classList.add('hit');keyDown(k,false);});
+    const up=()=>{if(b.classList.contains('hit')){b.classList.remove('hit');keyUp(k);}};b.addEventListener('pointerup',up);b.addEventListener('pointerleave',up);b.addEventListener('pointercancel',up);
+    b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();b.classList.add('hit');keyDown(k,e.repeat);}});
+    b.addEventListener('keyup',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();if(!b.classList.contains('hit'))return;b.classList.remove('hit');keyUp(k);}});
+    b.addEventListener('blur',up);
+    p.append(b);});
+  restoreFocus(p,fid);
+}
+function showCanvas(on){$('#cv').hidden=!on;$('#descbox').hidden=!on;$('#hstage').hidden=on;}
+
+/* ---------- Home ---------- */
+function renderHome(initial){
+  const best=loadBest(),R=$('#roster');R.innerHTML='';
+  ROSTER.forEach((p,i)=>{const li=el('li');const d=el('article','slip');d.setAttribute('aria-labelledby','slip-'+p.id);
+    d.innerHTML=`<div class="hd" aria-hidden="true"><span>Outpatient referral</span><span>No. ${String(4170+i*13)}</span></div>
+    <h3 id="slip-${p.id}">${p.name}</h3><p class="demo">${p.age}-year-old ${p.sex==='F'?'woman':'man'} · ${p.job}</p>
+    <p class="rx"><b>Referring diagnosis / order</b>Dizziness and imbalance. Evaluate and treat.</p>
+    <q>${p.cc}</q>`;
+    const r2=el('div','row');r2.append(el('span','best',best[p.id]?`Best score ${best[p.id]}`:'Not yet seen'));r2.append(btn(`Begin evaluation<span class="vh"> of ${p.name}</span>`,()=>startCase(p.id),'',{id:'begin-'+p.id}));d.append(r2);li.append(d);R.append(li);});
+  $('#who').innerHTML='';G=null;show('home',initial===true);
+}
+function startCase(id){
+  CASE=buildCase(id);S={results:{},asked:{},flags:{},current:null,posOverride:false,posN:{}};
+  $('#who').innerHTML=`<b>${CASE.chart.name}</b> · ${CASE.chart.age} ${CASE.chart.sex} · Referral: dizziness and imbalance. Evaluate and treat.`;
+  $('#examH').textContent=`Exam room: ${CASE.chart.name}`;
+  show('exam');renderMenu();renderNotes();toIdle();
+  setPrompt('Start with the patient interview, then choose exam measures in the order your reasoning suggests. Positional tests unlock after the C-spine and safety screen. When you’re ready, submit your diagnosis.');
+}
+function toIdle(){setGuide(null);G={idle:true,desc:()=>'<p>The patient is seated, facing you. No exam measure is running. Choose one from the Exam techniques menu.</p>',
+  draw(c){bg(c);drawFace(c,400,220,150,{g:{x:RM.matches?0:Math.sin(RT*0.4)*0.15,y:0,r:0}});T(c,'Select an exam measure from the menu',400,452,{a:'center',f:FM,size:12,c:C.muted});}};
+  S.current=null;showCanvas(true);setCtrl([]);setPad([]);$('#tTitle').textContent='Choose an exam measure';$('#tGroup').textContent='';cv.setAttribute('aria-label','Exam room view: patient seated');}
+
+/* ---------- Menu & notebook ---------- */
+function renderMenu(){
+  const m=$('#menu'),fid=rememberFocus(m);m.innerHTML='';{const mh=el('h2','','Exam techniques');mh.id='menuH';m.append(mh);}
+  GROUPS.forEach(([g,ids],gi)=>{const sec=el('div');const h=el('h3','',g);h.id='grp'+gi;sec.append(h);const ul=el('ul','plain');ul.setAttribute('aria-labelledby','grp'+gi);
+    ids.forEach(id=>{const t=TESTS[id],done=!!S.results[id],locked=POS.includes(id)&&!S.results.safety;const li=el('li');
+      const b=el('button','mi'+(done?' done':''),`<span class="st" aria-hidden="true"></span><span>${t.name}</span>${done?'<span class="vh"> — completed</span>':''}${locked?'<span class="lk" aria-hidden="true">LOCKED</span><span class="vh"> — locked until you document the C-spine and safety screen</span>':''}`);
+      b.type='button';b.id='mi-'+id;if(S.current===id)b.setAttribute('aria-current','true');b.onclick=()=>startTest(id);li.append(b);ul.append(li);});
+    sec.append(ul);m.append(sec);});
+  m.append(btn('Submit diagnosis →',renderDx,'primary submit',{id:'mi-submit'}));restoreFocus(m,fid);
+}
+function renderNotes(){
+  const n=$('#notes'),c=CASE.chart;n.innerHTML='';
+  n.append(el('h2','','Chart'));
+  const dl=el('dl','chart');dl.innerHTML=`<dt>Patient</dt><dd>${c.name}, ${c.age} ${c.sex}</dd><dt>Occupation</dt><dd>${c.job}</dd><dt>Referral</dt><dd>Dizziness and imbalance. Evaluate and treat.</dd><dt>DHI</dt><dd>${c.dhi}/100 ${c.dhi>=70?'(high)':c.dhi>=40?'(moderate)':'(low)'} perceived handicap</dd><dt>ABC</dt><dd>${c.abc}% balance confidence</dd>`;n.append(dl);
+  const asked=QS.filter(q=>S.asked[q.id]);
+  if(asked.length){n.append(el('h2','','History'));const h=el('div','hist');asked.forEach(q=>h.append(el('p','',`<i>${q.q}</i>${CASE.hist[q.id]}`)));n.append(h);}
+  n.append(el('h2','','Exam findings (your notes)'));
+  const L=el('div','nlist');let any=false;
+  GROUPS.forEach(([g,ids])=>ids.forEach(id=>{const r=S.results[id];if(!r||id==='interview')return;any=true;
+    const d=el('div','ni');d.innerHTML=`<b>${TESTS[id].name}</b><span>${r.summary}</span>`;if(r.obs&&r.obs.length)d.innerHTML+=`<span class="said">${r.obs.map(o=>`${o.short}: ${o.said}`).join(' · ')}</span>`;L.append(d);}));
+  if(!any)L.append(el('span','muted','Nothing recorded yet.'));n.append(L);
+}
+
+/* ---------- Test lifecycle ---------- */
+function startTest(id){
+  const t=TESTS[id];S.current=id;renderMenu();setGuide(id);nysReset();
+  $('#tTitle').textContent=t.name;$('#tGroup').textContent=GROUPS.find(g=>g[1].includes(id))[0];
+  cv.setAttribute('aria-label',`${t.name}: exam view`);
+  G=null;setCtrl([]);setPad([]);$('#status').textContent='';
+  if(POS.includes(id)){
+    if(!S.results.safety){gate(`<h3 id="gateH" tabindex="-1">Clear the C-spine first</h3><p>Before placing anyone into rotation and extension, screen the neck and the D’s. Positional tests stay locked until the safety screen is documented.</p>`,[btn('Go to the safety screen',()=>startTest('safety'),'primary',{id:'gateGo'})]);return;}
+    if(S.results.safety.data.decision==='contra'&&!S.posOverride){gate(`<h3 id="gateH" tabindex="-1">You documented positional testing as contraindicated</h3><p>You recorded red flags on the safety screen. Proceeding means placing this patient into rotation and extension anyway.</p>`,[btn('Respect my documentation and choose another test',()=>{toIdle();setPrompt('Good call. Choose another measure, or submit your diagnosis.');focusEl($('#mi-'+nextTest()));},'primary',{id:'gateNo'}),btn('Proceed with positional testing anyway',()=>{S.posOverride=true;startTest(id);},'',{id:'gateYes'})]);return;}
+    if(CASE.F.safety.flag)S.flags.unsafePos=true;
+  }
+  G=t.make();G.id=id;
+  if(G.html){showCanvas(false);G.init();}else{showCanvas(true);G.init&&G.init();}
+  setPad(G.keys||[]);updateDesc(true);
+  focusEl($('#tTitle'));
+}
+function gate(html,btns){G=null;showCanvas(false);const h=$('#hstage');h.innerHTML='';const d=el('div','gate',html);d.append(row(...btns));h.append(d);setPrompt('Safety check: read the message below.');focusEl($('#gateH'));}
+let ASKN=0;
+function ask(qs,cb,title){
+  const uid='q'+(++ASKN),w=el('div','ask');const h=el('h3','',title||'Record what you observed');h.tabIndex=-1;h.id=uid+'h';w.append(h);const ans={};
+  qs.forEach(q=>{const f=el('fieldset','qg');f.append(el('legend','',q.q));const r=el('div','opts');
+    q.options.forEach(([v,l],i)=>{const lab=el('label','opt');const inp=document.createElement('input');inp.type='radio';inp.name=uid+q.id;inp.value=v;inp.id=`${uid}-${q.id}-${i}`;inp.onchange=()=>{ans[q.id]=v;};lab.append(inp,document.createTextNode(l));r.append(lab);});
+    f.append(r);w.append(f);});
+  const msg=el('p','formmsg');msg.id=uid+'msg';
+  const save=btn('Save to notebook',()=>{const miss=qs.filter(q=>ans[q.id]===undefined);
+    if(miss.length){msg.textContent=`Answer every question before saving: ${miss.length} still unanswered.`;announce(msg.textContent);w.querySelector(`input[name="${uid+miss[0].id}"]`).focus();return;}
+    cb(qs.map(q=>{const o=q.options.find(x=>x[0]===ans[q.id]),tr=q.options.find(x=>x[0]===q.correct);return{short:q.short,q:q.q,said:o[1],truth:tr?tr[1]:q.correct,ok:ans[q.id]===q.correct,v:ans[q.id]};}));},'primary',{id:uid+'save'});
+  save.setAttribute('aria-describedby',msg.id);w.append(save,msg);
+  if(G){G.keys=[];G.asking=true;}setPad([]);setCtrl(w);focusEl(h);announce('Record your findings in the form below the exam view.');
+}
+function nextTest(){for(const[,ids]of GROUPS)for(const id of ids)if(!S.results[id])return id;return'submit';}
+function finish(id,r){
+  r.tech=Math.round(clamp(r.tech==null?100:r.tech,0,100));S.results[id]=r;renderMenu();renderNotes();
+  const d=el('div','done-card');const h=el('h3','',`Saved to notebook: ${TESTS[id].name}`);h.tabIndex=-1;h.id='doneH';d.append(h);d.append(el('span','',r.summary));d.append(el('span','sc',`Technique ${r.tech} out of 100`));
+  if(r.notes&&r.notes.length){const u=el('ul');r.notes.forEach(n=>u.append(el('li','',n)));d.append(u);}
+  const extra=r.again?btn(r.again[0],r.again[1],'',{id:'againBtn'}):null;
+  setCtrl([d,row(extra,btn(`Redo ${TESTS[id].name}`,()=>startTest(id),'ghost',{id:'redoBtn'}),btn('Choose next exam measure',()=>{toIdle();setPrompt('Pick your next measure, or submit your diagnosis when you’re confident.');focusEl($('#mi-'+nextTest()));},'',{id:'nextBtn'}))]);
+  setPad([]);if(G){G.done=true;G.keys=[];}
+  announce(`Saved: ${TESTS[id].name}. ${r.summary}. Technique ${r.tech} out of 100.`);focusEl(h);
+}
+const OBS_DIR=[['L','Left-beating'],['R','Right-beating'],['up','Up-beating'],['down','Down-beating'],['none','None']];
+
+/* ---------- Pause, timing, metronome ---------- */
+function setPaused(p){PAUSED=p;const b=$('#pauseBtn');b.setAttribute('aria-pressed',p?'true':'false');b.textContent=p?'Resume':'Pause';
+  if(p){Object.keys(held).forEach(k=>{if(held[k]){held[k]=false;keyUp(k);}});}
+  announce(p?'Paused. Press Resume or Escape to continue.':'Resumed.');}
+$('#pauseBtn').onclick=()=>setPaused(!PAUSED);
+try{const v=localStorage.getItem('vel-ts');if(v){TS=+v;$('#speedSel').value=v;}}catch(e){}
+$('#speedSel').onchange=e=>{TS=+e.target.value;try{localStorage.setItem('vel-ts',e.target.value);}catch(err){}announce(`Timing set to ${e.target.selectedOptions[0].textContent}.`);};
+let AC=null,METRO=false,lastBeat=-1;
+$('#metroBtn').onclick=()=>{METRO=!METRO;$('#metroBtn').setAttribute('aria-pressed',METRO?'true':'false');try{if(METRO&&!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC&&AC.state==='suspended')AC.resume();}catch(e){}announce(METRO?'Metronome sound on. It plays during rhythm tests.':'Metronome sound off.');};
+function tick(hi){if(!AC)return;try{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=hi?1320:880;g.gain.value=0.12;g.gain.exponentialRampToValueAtTime(0.0001,AC.currentTime+0.06);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+0.07);}catch(e){}}
+
+/* ================= INPUT ================= */
+const held={};
+function keyDown(k,rep){if(PAUSED||!G||G.done||!G.keydown)return;G.keydown(k,rep);}
+function keyUp(k){if(!G||G.done||!G.keyup)return;G.keyup(k);}
+addEventListener('keydown',e=>{if($('#exam').hidden)return;const k=e.key;
+  if(k==='Escape'){e.preventDefault();setPaused(!PAUSED);return;}
+  if(!G||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].includes(k))return;
+  const tg=e.target,tn=tg&&tg.tagName;if(tn==='INPUT'||tn==='SELECT'||tn==='TEXTAREA')return;if(k===' '&&(tn==='BUTTON'||tn==='A'))return;
+  if(G.keys&&G.keys.includes(k)){e.preventDefault();if(held[k]&&e.repeat){keyDown(k,true);return;}held[k]=true;keyDown(k,false);}});
+addEventListener('keyup',e=>{const k=e.key;if(held[k]){held[k]=false;keyUp(k);}});
+addEventListener('blur',()=>{Object.keys(held).forEach(k=>{if(held[k]){held[k]=false;keyUp(k);}});});
+function cpos(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H];}
+cv.addEventListener('pointerdown',e=>{if(PAUSED||!G||G.done||!G.pdown)return;cv.setPointerCapture(e.pointerId);G.pdown(...cpos(e));});
+cv.addEventListener('pointermove',e=>{if(!PAUSED&&G&&!G.done&&G.pmove)G.pmove(...cpos(e));});
+cv.addEventListener('pointerup',e=>{if(G&&!G.done&&G.pup)G.pup(...cpos(e));});
+
+/* ================= LOOP ================= */
+let lastT=performance.now(),descT=0,lastDesc='';
+function updateDesc(force){if(!G)return;const d=G.desc?G.desc():'';if(force||d!==lastDesc){lastDesc=d;$('#desc').innerHTML=d;}}
+function frame(now){const rdt=Math.min(0.05,(now-lastT)/1000);lastT=now;const dt=rdt*TS;
+  const live=G&&!$('#exam').hidden;
+  if(live&&!PAUSED){RT+=dt;if(G.update&&!G.done)G.update(dt);}
+  if(live&&!G.html&&!$('#cv').hidden){ctx.save();G.draw(ctx);if(PAUSED){ctx.fillStyle='rgba(8,12,16,.72)';ctx.fillRect(0,0,W,H);T(ctx,'PAUSED',W/2,H/2,{a:'center',f:FD,w:700,size:48,c:C.amber});T(ctx,'Press Resume or Escape',W/2,H/2+30,{a:'center',f:FM,size:13,c:C.text});}ctx.restore();}
+  if(live&&!PAUSED&&!G.done){
+    if(G.say&&G.sayT>0&&G.say!==G._said){G._said=G.say;announce(G.say);}else if(!(G.sayT>0))G._said=null;
+    if(G.speak&&G.speak!==G._spoke){G._spoke=G.speak;announce('Patient: “'+G.speak+'”');}
+    if(G.r&&!G.asking){const s=G.r.state();if(s!==G._rs){G._rs=s;G._rsT=now;}else if(now-G._rsT>700&&G._rsA!==s&&s!=='not started'){G._rsA=s;announce('Rhythm '+s+'.');}
+      if(METRO){const b=Math.floor(RT*G.r.target*2);if(b!==lastBeat){lastBeat=b;tick(b%2===0);}}}
+  }
+  if(live&&now-descT>300){descT=now;updateDesc();}
+  requestAnimationFrame(frame);}
+requestAnimationFrame(frame);
+const posName=(gx,gy)=>{const h=gx>0.3?'right':gx<-0.3?'left':'',v=gy>0.3?'up':gy<-0.3?'down':'';return h||v?`toward the patient’s ${v?v+(h?'-':''):''}${h}`:'at center';};
+const R2=s=>s>0?'right':'left';
+
+/* ================= TESTS ================= */
+/* --- Interview --- */
+TESTS.interview={name:'Patient interview',make(){return{html:true,init(){
+  setPrompt('Use <b>symptoms, tempo, and circumstances</b>. Ask at least five questions before saving. Don’t forget medications and the D’s.');
+  const h=$('#hstage');h.innerHTML='';const box=el('div','qa');
+  QS.forEach((q,i)=>{const b=el('button','qbtn',q.q);b.type='button';b.id='iq-'+q.id;b.setAttribute('aria-expanded',S.asked[q.id]?'true':'false');b.setAttribute('aria-controls','ia-'+q.id);
+    const a=el('div','qans',`<span class="muted">Patient:</span> ${CASE.hist[q.id]}`);a.id='ia-'+q.id;a.hidden=!S.asked[q.id];
+    b.onclick=()=>{const first=!S.asked[q.id];S.asked[q.id]=true;a.hidden=false;b.setAttribute('aria-expanded','true');renderNotes();if(first)announce('Patient: '+CASE.hist[q.id]);};box.append(b,a);});
+  h.append(box);
+  const msg=el('p','formmsg');msg.id='ivmsg';
+  const sv=btn('Save interview to notebook',()=>{const n=QS.filter(q=>S.asked[q.id]).length;if(n<5){msg.textContent=`Ask at least five questions before saving. You have asked ${n}.`;announce(msg.textContent);return;}
+    const k=KEYQ.filter(q=>S.asked[q]).length,notes=[];
+    if(!S.asked.neuro)notes.push('You did not screen for central red flags (the D’s). That question can change everything.');
+    if(!S.asked.meds)notes.push('Ask about vestibular suppressants and the time of the last dose — they can dampen nystagmus.');
+    if(!S.asked.hearing)notes.push('Hearing loss, tinnitus, or fullness change the differential.');
+    finish('interview',{summary:`${n} of ${QS.length} questions asked`,tech:40+60*k/KEYQ.length,notes,obs:[]});},'primary',{id:'ivSave'});
+  sv.setAttribute('aria-describedby','ivmsg');setCtrl([row(sv),msg]);
+}};}};
+
+/* --- Safety screen --- */
+TESTS.safety={name:'C-spine & safety screen',make(){return{html:true,init(){
+  setPrompt('Screen the neck and the D’s before any positional test. Perform what you need, then document your decision.');
+  const F=CASE.F.safety,done={},h=$('#hstage');h.innerHTML='';const box=el('div','chk');
+  const items=[['rom','Cervical AROM','Can they tolerate rotation and extension?'],['alar','Alar ligament stress test','Upper cervical stability'],['trans','Transverse ligament (Sharp-Purser)','Upper cervical stability'],['ds','Screen the D’s and N’s','Diplopia, dysarthria, dysphagia, drop attacks, numbness'],['vbi','Vertebral artery positional test','Optional']];
+  items.forEach(([k,n,sub])=>{const r=el('div','chkrow');const t=el('div','',`<h3>${n}</h3><p class="muted" id="sf-${k}-res">${sub}</p>`);
+    const b=btn(`Perform<span class="vh">: ${n}</span>`,()=>{done[k]=true;const res=F[k];t.querySelector('p').innerHTML=`<span class="${/POSITIVE/.test(res)?'pos':''}">Result: ${res}</span>`;b.innerHTML=`Done<span class="vh">: ${n}</span>`;b.setAttribute('aria-disabled','true');b.onclick=null;announce(`${n}: ${res}`);},'',{id:'sf-'+k});
+    r.append(t,b);box.append(r);});
+  h.append(box);
+  const dec=v=>{const notes=[];let tech=100;if(!done.ds){tech-=40;notes.push('You skipped the D’s screen — that is the screen that decides whether positional testing is safe.');}
+    if(!done.alar||!done.trans){tech-=20;notes.push('Screen the alar and transverse ligaments before positional testing.');}
+    if(!done.rom){tech-=10;notes.push('Check that they have the cervical range for the positions.');}
+    if(done.vbi)notes.push('A negative vertebral artery test does not rule out vascular pathology; the D’s screen is more useful.');
+    const right=F.flag?'contra':'clear';if(v!==right){tech-=40;notes.push(F.flag?'Red flags were present. Positional testing should be a no-fly zone for this patient.':'Nothing here contraindicated positional testing.');}
+    finish('safety',{summary:v==='clear'?'Cleared for positional testing':'Positional testing contraindicated (documented)',tech,notes,obs:[{short:'Decision',q:'Clearance',said:v==='clear'?'Cleared':'Contraindicated',truth:right==='clear'?'Cleared':'Contraindicated',ok:v===right}],data:{decision:v}});};
+  setCtrl(row(btn('Document: cleared for positional testing',()=>dec('clear'),'primary',{id:'sfClear'}),btn('Document: positional testing contraindicated',()=>dec('contra'),'',{id:'sfContra'})));
+}};}};
+
+/* --- H-test --- */
+TESTS.htest={name:'Ocular alignment & ROM',make(){
+  const F=CASE.F,cx=400,cy=230,s=140;const P=[['C',0,0,'center'],['R',1,0,'patient’s right'],['RU',1,1,'patient’s up and right'],['RD',1,-1,'patient’s down and right'],['L',-1,0,'patient’s left'],['LU',-1,1,'patient’s up and left'],['LD',-1,-1,'patient’s down and left']];
+  const sp=(px,py)=>[cx-px*250,cy-py*150];
+  const g={pen:[cx,cy+40],drag:false,hitW:{},dw:0,dwK:null,say:'',sayT:0,jerk:0,lp:null,goal:null,kh:{},keys:['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'],
+    padLabels:{ArrowLeft:'Pen to pt LEFT',ArrowRight:'Pen to pt RIGHT',ArrowUp:'Pen up',ArrowDown:'Pen down'},
+    init(){setPrompt('Move the pen through the <b>H pattern</b> and pause about a second on each ring. Use the <b>position buttons</b>, hold the <b>arrow keys</b>, or drag on the picture. You are facing the patient: <b>their right is on your left</b>.');
+      setCtrl([el('p','muted','Move the pen to a gaze position:'),row(...P.map(([k,px,py,n])=>btn(`Hold pen ${k==='C'?'at center':'to the '+n}`,()=>{g.goal=sp(px,py);},'',{id:'hp-'+k})))]);},
+    pdown(x,y){g.drag=true;g.goal=null;g.lp=[x,y,NOW()];g.pen=[clamp(x,20,780),clamp(y,20,460)];},
+    pmove(x,y){if(!g.drag)return;const[lx,ly,lt]=g.lp,v=Math.hypot(x-lx,y-ly)/Math.max(0.008,NOW()-lt);if(v>2200)g.jerk+=0.05;g.lp=[x,y,NOW()];g.pen=[clamp(x,20,780),clamp(y,20,460)];},
+    pup(){g.drag=false;},
+    keydown(k){g.kh[k]=true;g.goal=null;},keyup(k){g.kh[k]=false;},
+    cur(){let k=null;P.forEach(([id,px,py])=>{const[sx,sy]=sp(px,py);if(Math.hypot(g.pen[0]-sx,g.pen[1]-sy)<26)k=id;});return k;},
+    update(dt){const v=240*dt;if(g.kh.ArrowRight)g.pen[0]-=v;if(g.kh.ArrowLeft)g.pen[0]+=v;if(g.kh.ArrowUp)g.pen[1]-=v;if(g.kh.ArrowDown)g.pen[1]+=v;g.pen=[clamp(g.pen[0],20,780),clamp(g.pen[1],20,460)];
+      if(g.goal){const dx=g.goal[0]-g.pen[0],dy=g.goal[1]-g.pen[1],d=Math.hypot(dx,dy),st=320*dt;if(d<=st){g.pen=[...g.goal];g.goal=null;}else{g.pen[0]+=dx/d*st;g.pen[1]+=dy/d*st;}}
+      const k=g.cur();
+      if(k&&!g.hitW[k]){if(g.dwK!==k){g.dwK=k;g.dw=0;}g.dw+=dt;if(g.dw>0.6){g.hitW[k]=true;const dbl=F.dip==='vertical'&&/D/.test(k);const nm=P.find(p=>p[0]===k)[3];const n=Object.keys(g.hitW).length;
+        g.say=`${nm[0].toUpperCase()+nm.slice(1)} held (${n} of 7). Patient: ${dbl?'“It’s double — one pen above the other.”':k==='C'?'“I see one pen.”':'“Still one pen.”'}`;g.sayT=2.4;
+        if(n===P.length){setTimeout(()=>ask([{id:'rom',short:'ROM',q:'Ocular range of motion',options:[['full','Full and conjugate'],['limited','Limited / dysconjugate']],correct:'full'},{id:'dip',short:'Diplopia',q:'Diplopia reported?',options:[['none','None'],['horizontal','Horizontal (side by side)'],['vertical','Vertical (one above the other)']],correct:F.dip}],obs=>finish('htest',{summary:`ROM ${obs[0].said.toLowerCase()}; diplopia: ${obs[1].said.toLowerCase()}`,tech:100-g.jerk*10,notes:g.jerk>1?['Move the target smoothly; whipping it makes ROM hard to judge.']:[],obs})),400);}}}else if(!k){g.dwK=null;}
+      g.sayT-=dt;},
+    desc(){const k=g.cur(),nm=k?P.find(p=>p[0]===k)[3]:null,n=Object.keys(g.hitW).length,left=P.filter(p=>!g.hitW[p[0]]).map(p=>p[3]);
+      const gx=clamp((cx-g.pen[0])/250,-1,1),gy=clamp((cy-g.pen[1])/150,-1,1);
+      return `<p>The pen is ${nm?`on the ${nm} ring`:`between rings, ${posName(gx,gy)}`}. ${n} of 7 positions held${left.length?`; still to do: ${left.join(', ')}`:''}.</p><p>Both eyes follow the pen together and reach the end of their range.${F.dip==='vertical'&&gy<-0.5?' In down gaze the two eyes are not quite level.':''}</p>`;},
+    draw(c){bg(c);c.strokeStyle='#4f8a9c';c.lineWidth=2;c.setLineDash([6,6]);c.beginPath();const a=sp(1,1),b=sp(1,-1),d=sp(-1,1),e=sp(-1,-1),m1=sp(1,0),m2=sp(-1,0);c.moveTo(...a);c.lineTo(...b);c.moveTo(...d);c.lineTo(...e);c.moveTo(...m1);c.lineTo(...m2);c.stroke();c.setLineDash([]);
+      const gx=clamp((cx-g.pen[0])/250,-1,1)*0.9,gy=clamp((cy-g.pen[1])/150,-1,1)*0.9;
+      const eR=F.dip==='vertical'&&gy<-0.5?{x:0,y:0.06,r:0}:null;
+      drawFace(c,cx,cy+20,s,{g:{x:gx,y:gy,r:0},eR:eR||undefined});
+      P.forEach(([id,px,py])=>{const[sx,sy]=sp(px,py);c.beginPath();c.arc(sx,sy,22,0,7);c.strokeStyle=g.hitW[id]?C.green:C.cyan;c.lineWidth=2;c.stroke();if(g.dwK===id&&!g.hitW[id]){c.beginPath();c.arc(sx,sy,22,-Math.PI/2,-Math.PI/2+Math.PI*2*g.dw/0.6);c.strokeStyle=C.amber;c.lineWidth=4;c.stroke();}});
+      label(c,'← patient’s RIGHT gaze',40,30,C.muted);label(c,'patient’s LEFT gaze →',760,30,C.muted,'right');
+      c.fillStyle=C.amber;c.beginPath();c.arc(g.pen[0],g.pen[1],9,0,7);c.fill();c.fillStyle='#8a6d3b';c.fillRect(g.pen[0]-3,g.pen[1]+8,6,40);
+      if(g.sayT>0)bubble(c,g.say.replace(/^.*Patient: /,''),cx,cy-150);
+      progress(c,20,460,180,Object.keys(g.hitW).length/P.length,`${Object.keys(g.hitW).length}/7 positions`);}};
+  return g;}};
+
+/* --- Smooth pursuit --- */
+TESTS.pursuit={name:'Smooth pursuits',make(){
+  const F=CASE.F,cx=400,cy=250;
+  const rails=[{n:'Horizontal',a:[cx-240,cy],b:[cx+240,cy],keys:['ArrowRight','ArrowLeft'],pl:{ArrowRight:'Pen to pt RIGHT',ArrowLeft:'Pen to pt LEFT'},ends:['the patient’s right','the patient’s left']},
+    {n:'Vertical',a:[cx,cy-170],b:[cx,cy+170],keys:['ArrowUp','ArrowDown'],pl:{ArrowUp:'Pen up',ArrowDown:'Pen down'},ends:['the top','the bottom']},
+    {n:'Diagonal',a:[cx-220,cy-150],b:[cx+220,cy+150],keys:['ArrowRight','ArrowLeft'],pl:{ArrowRight:'Pen to pt up-RIGHT',ArrowLeft:'Pen to pt down-LEFT'},ends:['the patient’s up-right','the patient’s down-left']}];
+  const g={ri:0,t:0.5,drag:false,prog:0,good:0,total:0,eye:{x:0,y:0},sp:0,lastU:0.5,lastT:0,kdir:0,ncs:0,moveT:-9,
+    init(){setPrompt('Move the pen <b>slowly</b> end to end and back along each guide. <b>Hold an arrow key</b> (or its button) to move it at a steady, slow speed, or drag along the guide and keep the speed meter green. Watch whether the eyes track smoothly or catch up in jumps.');g.setRail();},
+    setRail(){const r=rails[g.ri];g.keys=r.keys;g.padLabels=r.pl;setPad(g.keys);},
+    rail(){return rails[g.ri];},
+    adv(u,real){const r=g.rail(),L=Math.hypot(r.b[0]-r.a[0],r.b[1]-r.a[1]),d=Math.abs(u-g.t)*L;g.t=u;g.total+=d;const good=real==null||(real>70&&real<300);if(good){g.prog+=d;g.good+=d;}if(d>0.01)g.moveT=RT;
+      if(g.prog>=L*2){g.ri++;g.prog=0;g.drag=false;g.kdir=0;if(g.ri>=rails.length){g.ri=2;g.fin=true;g.keys=[];setPad([]);setTimeout(()=>ask([{id:'p',short:'Pursuit',q:'What did the pursuit look like?',options:[['smooth','Smooth and conjugate'],['saccadic','Saccadic (repeated catch-up saccades)']],correct:F.pursuit}],obs=>finish('pursuit',{summary:`Pursuits: ${obs[0].said.toLowerCase()}`,tech:100*g.good/Math.max(1,g.total),notes:g.good/g.total<0.7?['Much of your sweep was too fast to judge pursuit — slow down.']:[],obs})),300);}
+        else{g.t=0.5;g.say=`${rails[g.ri-1].n} sweep complete. Next: ${rails[g.ri].n.toLowerCase()} sweep.`;g.sayT=2;g.setRail();}}},
+    pdown(x,y){if(g.fin)return;const r=g.rail(),dx=r.b[0]-r.a[0],dy=r.b[1]-r.a[1];const u=clamp(((x-r.a[0])*dx+(y-r.a[1])*dy)/(dx*dx+dy*dy),0,1);g.drag=true;g.lastT=NOW();g.t=u;g.lastU=u;},
+    pmove(x,y){if(!g.drag||g.fin)return;const r=g.rail(),dx=r.b[0]-r.a[0],dy=r.b[1]-r.a[1],L2=dx*dx+dy*dy;const u=clamp(((x-r.a[0])*dx+(y-r.a[1])*dy)/L2,0,1);
+      const L=Math.sqrt(L2),dt=Math.max(0.008,NOW()-g.lastT),v=Math.abs(u-g.t)*L/dt;g.sp=g.sp*0.7+v*0.3;g.lastT=NOW();g.adv(u,g.sp);},
+    pup(){g.drag=false;},
+    keydown(k){if(g.fin)return;g.kdir=k===g.rail().keys[0]?-1:1;},keyup(k){if(g.rail().keys.includes(k))g.kdir=0;},
+    update(dt){if(g.kdir&&!g.fin){const r=g.rail(),L=Math.hypot(r.b[0]-r.a[0],r.b[1]-r.a[1]);g.sp=150;g.adv(clamp(g.t+g.kdir*150*dt/L,0,1),null);}else if(!g.drag)g.sp*=Math.pow(0.1,dt);
+      const r=g.rail(),p=lerp2(r,g.t),tx=clamp((cx-p[0])/260,-1,1)*0.9,ty=clamp((cy-p[1])/180,-1,1)*0.9;
+      if(F.pursuit==='saccadic'){const gain=0.45;const vx=(tx-(g.ptx??tx))/dt,vy=(ty-(g.pty??ty))/dt;g.eye.x+=vx*gain*dt;g.eye.y+=vy*gain*dt;if(Math.hypot(tx-g.eye.x,ty-g.eye.y)>0.09){g.eye.x=tx;g.eye.y=ty;g.ncs++;}}
+      else{g.eye.x=tx;g.eye.y=ty;}g.ptx=tx;g.pty=ty;g.sayT=(g.sayT||0)-dt;},
+    desc(){const r=g.rail(),L=Math.hypot(r.b[0]-r.a[0],r.b[1]-r.a[1]),moving=RT-g.moveT<0.4;
+      return `<p>${r.n} sweep, ${g.ri+1} of 3: ${Math.min(100,Math.round(g.prog/(L*2)*100))}% complete. The pen is ${Math.round((1-g.t)*100)}% of the way toward ${r.ends[0]} (${g.t<0.03?'at that end':g.t>0.97?'at the opposite end, '+r.ends[1]:'between the ends'}).</p><p>${moving?(F.pursuit==='saccadic'?'The eyes lag behind the pen and catch up with a series of small, quick jumps.':'The eyes follow the pen smoothly, with no jumps.'):'The pen is still; the eyes rest on it.'}${g.drag?` Drag speed: ${g.sp>=300?'too fast':g.sp>70?'slow, good':'very slow'}.`:''}</p>`;},
+    draw(c){bg(c);const r=g.rail();c.strokeStyle='#4f8a9c';c.setLineDash([6,8]);c.lineWidth=2;c.beginPath();c.moveTo(...r.a);c.lineTo(...r.b);c.stroke();c.setLineDash([]);
+      drawFace(c,cx,cy+30,120,{g:{x:g.eye.x,y:g.eye.y,r:0},labels:false});
+      const p=lerp2(r,g.t);c.fillStyle=C.amber;c.beginPath();c.arc(p[0],p[1],10,0,7);c.fill();
+      drawEyes(c,560,14,226,100,{x:g.eye.x,y:g.eye.y,r:0},{x:g.eye.x,y:g.eye.y,r:0},{});
+      const L=Math.hypot(r.b[0]-r.a[0],r.b[1]-r.a[1]);progress(c,20,40,220,g.prog/(L*2),`${r.n} sweep (${g.ri+1}/3)`);
+      const inb=g.sp>70&&g.sp<300;T(c,`Pen speed: ${g.sp<5?'—':inb?'slow · good':g.sp>=300?'TOO FAST':'keep moving'}`,20,72,{f:FM,size:12,c:inb?C.green:g.sp>=300?C.coral:C.muted});
+      label(c,'← patient’s RIGHT',20,H-14);label(c,'patient’s LEFT →',W-20,H-14,C.muted,'right');}};
+  return g;}};
+function lerp2(r,u){return[lerp(r.a[0],r.b[0],u),lerp(r.a[1],r.b[1],u)];}
+
+/* --- Test of skew --- */
+TESTS.skew={name:'Test of skew',make(){
+  const F=CASE.F,cx=400,cy=250;
+  const g={cover:null,cT:0,cu:{R:false,L:false},swaps:0,anim:{},quick:0,keys:[' '],padLabels:{' ':'Swap cover to other eye'},say:'',sayT:0,eyes:null,lastEv:'',
+    init(){setPrompt('Patient fixes on your nose. <b>Cover–uncover:</b> cover one eye, hold about a second, then uncover it. Do both eyes. Then <b>cover–cross–cover:</b> with one eye covered, swap the cover to the other eye 4 times (Space or the swap button). Watch the eye that was just uncovered.');g.ui();},
+    ui(){const mk=e=>btn(g.cover===e?`Uncover patient’s ${sw(e)} eye`:`Cover patient’s ${sw(e)} eye`,()=>g.toggle(e),'',{id:'sk'+e,pressed:g.cover===e});
+      setCtrl(row(mk('R'),mk('L'),btn('Swap cover to the other eye',()=>g.swap(),'',{id:'skS'})));},
+    refix(eye,ccc){const t=F.skew;let off=null;
+      if(t==='vertical'){off={x:0,y:(eye===F.skewEye?-0.22:0.22)};}
+      else if(t==='horizontal'&&ccc){off={x:(eye==='R'?0.16:-0.16),y:0};}
+      if(off)g.anim[eye]={t:0,off};
+      g.lastEv=off?`The patient’s ${sw(eye)} eye, just uncovered, made a small ${off.y?(off.y<0?'upward':'downward'):'sideways'} movement to refixate on your nose.`:`The patient’s ${sw(eye)} eye, just uncovered, stayed on your nose with no movement.`;
+      g.say=g.lastEv;g.sayT=2.5;},
+    toggle(e){if(g.cover===e){if(g.cT<0.9){g.quick++;g.say='Hold the cover a little longer next time.';g.sayT=1.5;}else{g.cu[e]=true;}g.refix(e,false);g.cover=null;}
+      else if(!g.cover){g.cover=e;g.cT=0;g.say=`Patient’s ${sw(e)} eye covered.`;g.sayT=1;}
+      else{g.say=`Uncover the patient’s ${sw(g.cover)} eye first, or swap.`;g.sayT=1.6;}
+      g.ui();g.check();},
+    pdown(x,y){if(!g.eyes)return;const hitR=Math.hypot(x-g.eyes.eyeR[0],y-g.eyes.eyeR[1])<45,hitL=Math.hypot(x-g.eyes.eyeL[0],y-g.eyes.eyeL[1])<45;const e=hitR?'R':hitL?'L':null;if(e)g.toggle(e);},
+    swap(){if(!g.cover){g.say='Cover one eye first, then swap.';g.sayT=1.6;return;}if(!g.cu.R||!g.cu.L){g.say='Finish cover–uncover on both eyes first.';g.sayT=1.6;return;}
+      if(g.cT<0.7){g.quick++;g.say='Pause a beat before swapping.';g.sayT=1.4;}else g.swaps++;const prev=g.cover;g.cover=opp(prev);g.cT=0;g.refix(prev,true);g.ui();g.check();},
+    keydown(k){if(k===' ')g.swap();},
+    check(){if(g.cu.R&&g.cu.L&&g.swaps>=4&&!g.asked){g.asked=true;setTimeout(()=>{g.cover=null;ask([{id:'s',short:'Skew',q:'What did the uncovered eye do?',options:[['none','Stayed on target (no refixation)'],['horizontal','Horizontal refixation'],['vertical','Vertical refixation']],correct:F.skew}],obs=>finish('skew',{summary:`Cover tests: ${obs[0].said.toLowerCase()}`,tech:100-g.quick*12,notes:g.quick?['Give each cover about a second so the eye can dissociate.']:[],obs}));},900);}},
+    update(dt){g.cT+=dt;g.sayT-=dt;for(const e in g.anim){g.anim[e].t+=dt;if(g.anim[e].t>0.9)delete g.anim[e];}},
+    off(e){const a=g.anim[e];if(!a)return{x:0,y:0,r:0};const k=a.t<0.15?1:1-ease((a.t-0.15)/0.3);return{x:a.off.x*k,y:a.off.y*k,r:0};},
+    desc(){return `<p>The patient is fixing on your nose. Cover: ${g.cover?`over the patient’s ${sw(g.cover)} eye, held ${g.cT.toFixed(1)} s`:'none'}.</p><p>Cover–uncover done: right eye ${g.cu.R?'yes':'not yet'}, left eye ${g.cu.L?'yes':'not yet'}. Cover–cross–cover swaps: ${Math.min(4,g.swaps)} of 4.</p>${g.lastEv?`<p>Last uncovered eye: ${g.lastEv}</p>`:''}`;},
+    draw(c){bg(c);g.eyes=drawFace(c,cx-90,cy+10,150,{cover:g.cover,eR:g.off('R'),eL:g.off('L')});
+      drawEyes(c,520,40,262,130,g.off('R'),g.off('L'),{cover:g.cover});
+      T(c,'Cover–uncover',530,210,{f:FM,size:12,c:C.muted});T(c,`Right eye ${g.cu.R?'✓':'○'}   Left eye ${g.cu.L?'✓':'○'}`,530,232,{f:FM,size:13,c:C.text});
+      T(c,'Cover–cross–cover',530,268,{f:FM,size:12,c:C.muted});progress(c,530,282,240,g.swaps/4,'');T(c,`${Math.min(4,g.swaps)}/4 swaps`,530,310,{f:FM,size:12});
+      if(g.cover){progress(c,530,350,240,g.cT/1,`Cover held ${g.cT.toFixed(1)} s`,g.cT>=0.9?C.green:C.amber);}
+      T(c,'Patient fixes on your nose',cx-90,30,{a:'center',f:FM,size:12,c:C.muted});}};
+  return g;}};
+
+/* --- Spontaneous & gaze-evoked --- */
+TESTS.gaze={name:'Spontaneous & gaze-evoked nystagmus',make(){
+  const F=CASE.F,cx=400;const PN={'-1':'patient’s left','0':'center','1':'patient’s right'};
+  const g={pos:0,fix:true,seen:{},keys:['ArrowLeft','ArrowRight'],padLabels:{ArrowLeft:'Pt looks LEFT',ArrowRight:'Pt looks RIGHT'},hold:0,
+    init(){setPrompt('Check center, the patient’s right, and the patient’s left gaze (◀ ▶ = <b>patient’s</b> direction) in <b>room light</b> and with <b>goggles</b>. Hold each position about 2 s. Name nystagmus by its fast phase.');g.ui();},
+    ui(){setCtrl(row(btn('Infrared goggles on (fixation blocked)',()=>{g.fix=!g.fix;g.hold=0;g.ui();g.say=g.fix?'Goggles off: room light, fixation present.':'Goggles on: fixation blocked.';g.sayT=1;},'',{id:'gzG',pressed:!g.fix})));},
+    keydown(k){g.pos=clamp(g.pos+(k==='ArrowRight'?1:-1),-1,1);g.hold=0;},
+    update(dt){g.hold+=dt;g.sayT=(g.sayT||0)-dt;const key=(g.fix?'room':'gog')+g.pos;if(g.hold>0.4)g.seen[key]=(g.seen[key]||0)+dt;
+      if(g.hold>0.5&&g._ann!==key){g._ann=key;g.say=`${g.fix?'Room light':'Goggles'}, looking ${PN[g.pos]}: ${nysDesc(F.gaze(g.pos,g.fix))}`;g.sayT=3;}
+      if(!g.asked&&['room','gog'].every(f=>[-1,0,1].every(p=>(g.seen[f+p]||0)>=2))){g.asked=true;g.askIt();}},
+    askIt(){const lab=sp=>dirLabel(sp);const g0=F.gaze(0,false),gR=F.gaze(1,false),gL=F.gaze(-1,false);
+      const any=g0||gR||gL;let sup='none';if(any){const m=p=>{const a=F.gaze(p,false),b=F.gaze(p,true);return[(a&&a.amp)||0,(b&&b.amp)||0];};const t=[m(-1),m(0),m(1)];const ga=t.reduce((s,x)=>s+x[0],0),ra=t.reduce((s,x)=>s+x[1],0);sup=ra<ga*0.6?'yes':'no';}
+      ask([{id:'c',short:'Center (goggles)',q:'Goggles, center gaze:',options:OBS_DIR,correct:lab(g0)},{id:'r',short:'Pt R gaze',q:'Goggles, patient looking RIGHT:',options:OBS_DIR,correct:lab(gR)},{id:'l',short:'Pt L gaze',q:'Goggles, patient looking LEFT:',options:OBS_DIR,correct:lab(gL)},
+        {id:'f',short:'Fixation',q:'Did fixation (room light) suppress it?',options:[['yes','Yes — smaller or gone in room light'],['no','No — unchanged'],['none','No nystagmus seen']],correct:sup}],
+        obs=>finish('gaze',{summary:`Goggles — center ${obs[0].said}, pt R gaze ${obs[1].said}, pt L gaze ${obs[2].said}. Fixation: ${obs[3].said}`,tech:100,notes:[],obs}));},
+    desc(){const cells=f=>[1,0,-1].map(p=>`${PN[p]} ${(g.seen[f+p]||0)>=2?'done':'not yet'}`).join(', ');
+      return `<p>${g.fix?'Room light: the patient is looking at your pen.':'Infrared goggles on: fixation is blocked.'} The patient is looking ${g.pos===0?'straight ahead':'to the '+PN[g.pos]}.</p><p>${nysDesc(F.gaze(g.pos,g.fix))}</p><p>Observed for 2 s — room light: ${cells('room')}. Goggles: ${cells('gog')}.</p>`;},
+    draw(c){bg(c);const sp=F.gaze(g.pos,g.fix),n=nys(sp,RT),gz={x:g.pos*0.75,y:0,r:0},e=addE(gz,n);
+      if(g.fix){drawFace(c,cx,240,120,{g:e});c.fillStyle=C.amber;c.beginPath();c.arc(cx-g.pos*230,140,9,0,7);c.fill();label(c,'pen target',cx-g.pos*230,122,C.muted,'center');drawEyes(c,548,300,236,120,e,e,{});}
+      else{drawEyes(c,40,30,720,250,e,e,{ir:true,note:`Instruction: “look ${g.pos===0?'straight ahead':'to your '+(g.pos>0?'right':'left')}”`});drawTrace(c,40,290,720,96);}
+      [['room','Room light'],['gog','Goggles']].forEach(([f,n2],i)=>{const y=g.fix?44+i*48:410+i*36;const x0=g.fix?20:60;T(c,n2,x0,y,{f:FM,size:11,c:C.muted});
+        [[1,'Pt R'],[0,'Ctr'],[-1,'Pt L']].forEach(([p,l],j)=>{const v=(g.seen[f+p]||0)/2;const x=x0+92+j*78;label(c,l,x,y-16,C.muted);track(c,x,y-10,70,10);c.fillStyle=v>=1?C.green:C.cyan;if(v>0){rr(c,x,y-10,Math.max(10,70*clamp(v,0,1)),10,5);c.fill();}});});}};
+  return g;}};
+
+/* --- VOR cancellation --- */
+TESTS.vorc={name:'VOR cancellation',make(){
+  const F=CASE.F;const r=Rhythm(1,0.75,1.3);
+  const g={r,yaw:0,yt:0,e:0,keys:['ArrowLeft','ArrowRight'],padLabels:{ArrowLeft:'Rotate to pt LEFT',ArrowRight:'Rotate to pt RIGHT'},need:6,ns:0,
+    init(){setPrompt('Patient sits with arms out, eyes on their thumbs. Rotate head, arms, and trunk together at <b>1 Hz</b>: alternate ◀ ▶ each time the metronome ball reaches an end. Watch whether the eyes stay on the thumbs.');},
+    keydown(k,rep){if(rep)return;if(!r.press(k)){g.say='Alternate directions.';g.sayT=1.2;}g.yt=k==='ArrowRight'?30:-30;},
+    update(dt){r.tick(dt);const py=g.yaw;g.yaw+=(g.yt-g.yaw)*Math.min(1,dt*7);const dy=g.yaw-py;g.sayT=(g.sayT||0)-dt;
+      if(F.vorc==='saccades'){g.e-=dy*0.6;if(Math.abs(g.e)>7){g.e=0;g.ns++;}}else{g.e=g.e*0.8;}
+      if(r.inBand>=g.need&&!g.asked){g.asked=true;ask([{id:'v',short:'VOR cancel',q:'During VOR cancellation the eyes…',options:[['steady','Stayed on the thumbs'],['saccades','Drifted with repeated corrective saccades']],correct:F.vorc}],obs=>finish('vorc',{summary:`VOR cancellation: ${obs[0].said.toLowerCase()}`,tech:60+40*r.frac(),notes:r.frac()<0.7?['Keep closer to 1 Hz; much faster or slower changes what you are testing.']:[],obs}));}},
+    desc(){const moving=r.live();return `<p>Head, arms, and trunk are turned ${Math.abs(Math.round(g.yaw))}° toward the patient’s ${R2(g.yaw)}. Rhythm ${r.hz.toFixed(1)} Hz (target 1 Hz): ${r.state()}. Time on rhythm: ${r.inBand.toFixed(1)} of ${g.need} s.</p><p>${moving?(F.vorc==='saccades'?'The eyes slip off the thumbs as the body turns, then make quick corrective jumps back onto them.':'The eyes stay on the thumbs throughout the movement.'):'The patient is still; the eyes rest on the thumbs.'} Corrective jumps so far: ${g.ns}.</p>`;},
+    draw(c){bg(c);drawTop(c,200,300,46,g.yaw,{trunk:true,arms:true});label(c,'TOP VIEW · head, arms, trunk move together',200,460,C.muted,'center');
+      const ee={x:g.e/40,y:0,r:0};drawEyes(c,410,40,370,170,ee,ee,{});T(c,`Corrective saccades seen: ${g.ns}`,420,232,{f:FM,size:12,c:C.text});
+      drawRhythm(c,420,300,350,r);progress(c,420,380,350,r.inBand/g.need,`Time on rhythm ${r.inBand.toFixed(1)} / ${g.need} s`,C.green);}};
+  return g;}};
+
+/* --- Saccades --- */
+TESTS.sacc={name:'Saccades',make(){
+  const F=CASE.F,cx=400,cy=260,s=110;
+  const Hs=[{id:'hR',x:cx-200,y:cy-10,gx:0.8,gy:0,n:'patient’s right target',k:'ArrowRight'},{id:'hL',x:cx+200,y:cy-10,gx:-0.8,gy:0,n:'patient’s left target',k:'ArrowLeft'}],Vs=[{id:'vU',x:cx,y:70,gx:0,gy:0.7,n:'upper target',k:'ArrowUp'},{id:'vD',x:cx,y:440,gx:0,gy:-0.7,n:'lower target',k:'ArrowDown'}];
+  const g={plane:'H',n:{H:0,V:0},cur:null,eye:{x:0,y:0},path:null,lastCmd:-9,early:0,say:'',sayT:0,lastEv:'',
+    init(){setPrompt('Hold two targets about 12 inches apart. Tell the patient “look here” by pressing the <b>arrow key</b> or <b>button</b> for a target (or clicking it). Alternate 6 times horizontally, then 6 times vertically. The eye zoom is slowed 4× so you can judge accuracy.');g.ui();},
+    ui(){const ts=g.targets();g.keys=ts.map(t=>t.k);g.padLabels=Object.fromEntries(ts.map(t=>[t.k,t.n.replace('patient’s','pt')]));setPad(g.keys);
+      setCtrl(row(...ts.map(t=>btn(`Cue: look at the ${t.n}`,()=>g.cue(t),'',{id:'sc-'+t.id}))));},
+    targets(){return g.plane==='H'?Hs:Vs;},
+    keydown(k,rep){if(rep)return;const t=g.targets().find(t=>t.k===k);if(t)g.cue(t);},
+    pdown(x,y){const t=g.targets().find(t=>Math.hypot(x-t.x,y-t.y)<34);if(t)g.cue(t);},
+    cue(t){if(g.asked||(g.plane==='H'&&g.n.H>=6))return;if(g.cur&&g.cur.id===t.id){g.say='Alternate to the other target.';g.sayT=1.4;return;}
+      if(RT-g.lastCmd<1.0){g.early++;g.say='Let the eyes settle first.';g.sayT=1.2;return;}g.lastCmd=RT;
+      let over=1;if(F.sacc==='overshoot'){if(g.plane==='H'){const toS=(t.gx>0?'R':'L')===F.s;over=toS?1.35:1.12;}else over=1.15;}
+      g.path={from:{...g.eye},to:{x:t.gx,y:t.gy},over,t:0,n:t.n,ann:false};g.cur=t;g.n[g.plane]++;
+      if(g.n.H>=6&&g.plane==='H'){setTimeout(()=>{g.plane='V';g.cur=null;g.path={from:{...g.eye},to:{x:0,y:0},over:1,t:0,ann:true};g.ui();g.say='Horizontal set complete. Now the vertical targets.';g.sayT=2;},900);}
+      else if(g.n.V>=6&&!g.asked){g.asked=true;setTimeout(()=>ask([{id:'a',short:'Saccades',q:'Saccade accuracy',options:[['accurate','Accurate'],['overshoot','Overshoot (hypermetric)'],['undershoot','Undershoot (hypometric)']],correct:F.sacc}],obs=>finish('sacc',{summary:`Saccades: ${obs[0].said.toLowerCase()}`,tech:100-g.early*8,notes:g.early?['Give each saccade time to land before the next command.']:[],obs})),1400);}},
+    update(dt){g.sayT-=dt;const p=g.path;if(!p)return;p.t+=dt/4;const st={x:lerp(p.from.x,p.to.x,p.over),y:lerp(p.from.y,p.to.y,p.over)};
+      if(p.t<0.05){const k=ease(p.t/0.05);g.eye={x:lerp(p.from.x,st.x,k),y:lerp(p.from.y,st.y,k)};}else if(p.t<0.12){g.eye=st;}else if(p.t<0.16){const k=ease((p.t-0.12)/0.04);g.eye={x:lerp(st.x,p.to.x,k),y:lerp(st.y,p.to.y,k)};}else{g.eye={...p.to};
+        if(!p.ann){p.ann=true;g.lastEv=p.over>1.05?`The eyes jumped past the ${p.n}, then made a small correction back onto it.`:`The eyes landed directly on the ${p.n}.`;g.say=g.lastEv;g.sayT=2;}}},
+    desc(){return `<p>${g.plane==='H'?'Horizontal':'Vertical'} targets. Saccades cued: horizontal ${Math.min(6,g.n.H)} of 6, vertical ${Math.min(6,g.n.V)} of 6.${g.cur?` The patient is looking at the ${g.cur.n}.`:''}</p>${g.lastEv?`<p>Last saccade (slowed 4×): ${g.lastEv}</p>`:''}`;},
+    draw(c){bg(c);drawFace(c,cx,cy,s,{g:{x:g.eye.x,y:g.eye.y,r:0},labels:false});
+      g.targets().forEach(t=>{c.beginPath();c.arc(t.x,t.y,22,0,7);c.fillStyle=g.cur&&g.cur.id===t.id?C.amber:'#26394a';c.fill();c.strokeStyle=C.amber;c.lineWidth=2;c.stroke();});
+      drawEyes(c,560,14,226,100,{x:g.eye.x,y:g.eye.y,r:0},{x:g.eye.x,y:g.eye.y,r:0},{tag:'EYE ZOOM · slowed 4×'});
+      progress(c,20,40,200,g.n.H/6,`Horizontal ${Math.min(6,g.n.H)}/6`);progress(c,20,82,200,g.n.V/6,`Vertical ${Math.min(6,g.n.V)}/6`);
+      if(g.plane==='H'){label(c,'pt RIGHT',Hs[0].x,Hs[0].y+42,C.muted,'center');label(c,'pt LEFT',Hs[1].x,Hs[1].y+42,C.muted,'center');}
+      if(g.sayT>0&&!g.lastEv.startsWith(g.say.slice(0,8)))bubble(c,g.say,cx,130,{bg:C.amber});}};
+  return g;}};
+
+/* --- Vergence --- */
+TESTS.verg={name:'Vergence (near point)',make(){
+  const F=CASE.F,nose=200,ppc=14,y0=250;
+  const g={d:40,drag:false,sp:0,reported:null,marked:null,early:0,fast:0,kd:false,keys:['ArrowDown',' '],padLabels:{ArrowDown:'Hold: bring pen closer',' ':'Mark break point'},say:'',sayT:0,
+    init(){setPrompt('Bring the pen <b>slowly</b> toward the bridge of the nose: <b>hold ▼</b> (or its button), use the 1 cm step button, or drag along the ruler. When the patient reports <b>double</b>, press <b>Space</b> or <b>Mark break point</b> right away.');
+      setCtrl(row(btn('Move pen 1 cm closer',()=>g.step(),'',{id:'vgStep'}),btn('Mark break point',()=>g.mark(),'primary',{id:'vgMark'})));},
+    step(){if(g.marked!=null)return;g.d=Math.max(1.5,g.d-1);g.chk();},
+    chk(){if(g.reported==null&&g.d<=F.verg){g.reported=RT;g.say='Patient: “It’s double now!”';g.sayT=3;}},
+    pdown(x,y){if(x>nose&&Math.abs(y-y0)<110){g.drag=true;g.lt=NOW();}},
+    pmove(x){if(!g.drag||g.marked!=null)return;const nd=clamp((x-nose)/ppc,1.5,40);const v=Math.abs(nd-g.d)/Math.max(0.008,NOW()-g.lt);g.sp=g.sp*0.7+v*0.3;if(g.sp>14)g.fast+=0.02;g.d=Math.min(g.d,nd);g.lt=NOW();g.chk();},
+    pup(){g.drag=false;},
+    keydown(k){if(k===' ')g.mark();else if(k==='ArrowDown')g.kd=true;},keyup(k){if(k==='ArrowDown')g.kd=false;},
+    mark(){if(g.marked!=null)return;if(g.reported==null){g.early++;g.say='Patient: “Still one pen.”';g.sayT=1.4;return;}g.marked=g.d;g.kd=false;const lag=RT-g.reported;const m=Math.round(g.d*2)/2;
+      ask([{id:'v',short:'NPC',q:`You measured ${m} cm. How does that compare with normal?`,options:[['normal','Within normal (5–7 cm)'],['abn','Beyond normal (> 7 cm)']],correct:F.verg<=7?'normal':'abn'}],
+        obs=>{const notes=[];let tech=100;if(lag>1){tech-=20;notes.push('Mark the moment the patient reports diplopia — you kept moving past the break point.');}if(g.early){tech-=10*g.early;notes.push('Wait for the patient to report double; blur alone is not the endpoint.');}if(g.fast>1){tech-=15;notes.push('Bring the target in slowly.');}
+          obs[0].short=`NPC ${m} cm`;finish('verg',{summary:`Near point of convergence: diplopia at ${m} cm`,tech,notes,obs,data:{m}});});},
+    update(dt){g.sayT-=dt;if(g.kd&&g.marked==null){g.d=Math.max(1.5,g.d-5*dt);g.sp=5;g.chk();}else if(!g.drag)g.sp*=Math.pow(0.1,dt);},
+    desc(){const broke=g.d<F.verg;return `<p>The pen is ${g.d.toFixed(1)} cm from the bridge of the nose.${g.marked!=null?` Break point marked at ${(Math.round(g.marked*2)/2)} cm.`:''}</p><p>${broke?'The patient’s right eye still turns inward, but the left eye has stopped turning in and drifted outward.':g.d<35?'Both eyes turn inward together to follow the pen.':'Both eyes are on the pen.'}</p>`;},
+    draw(c){bg(c);c.fillStyle=C.skin;c.beginPath();c.ellipse(120,y0-10,72,92,0,0,7);c.fill();c.fillStyle=C.hair;c.beginPath();c.ellipse(105,y0-60,76,52,0,Math.PI,Math.PI*2.1);c.fill();
+      c.fillStyle=C.skin;c.beginPath();c.moveTo(185,y0-20);c.lineTo(nose+6,y0+8);c.lineTo(182,y0+12);c.fill();c.fillStyle='#f4efe6';c.beginPath();c.ellipse(170,y0-28,9,6,0,0,7);c.fill();
+      c.strokeStyle=C.muted;c.lineWidth=1;c.beginPath();c.moveTo(nose,y0+40);c.lineTo(nose+40*ppc,y0+40);c.stroke();
+      for(let i=0;i<=40;i+=1){const x=nose+i*ppc;c.beginPath();c.moveTo(x,y0+40);c.lineTo(x,y0+40+(i%5?5:11));c.stroke();if(i%5===0)T(c,`${i}`,x,y0+66,{a:'center',f:FM,size:11,c:C.muted});}
+      T(c,'cm from bridge of nose',nose+20*ppc,y0+90,{a:'center',f:FM,size:11,c:C.muted});
+      const px=nose+g.d*ppc;c.fillStyle=C.amber;c.fillRect(px-4,y0-40,8,60);c.beginPath();c.arc(px,y0-40,7,0,7);c.fill();T(c,`${g.d.toFixed(1)} cm`,px,y0-58,{a:'center',f:FM,size:13,w:600,c:C.amber});
+      const conv=clamp(5/g.d,0,0.9),broke=g.d<F.verg;const eR={x:-conv,y:0,r:0},eL={x:broke?conv*0.2:conv,y:0,r:0};drawEyes(c,520,30,264,120,eR,eL,{});
+      const inb=g.sp<14;T(c,g.sp<0.5?'Pen speed: —':inb?'Pen speed: slow · good':'Pen speed: TOO FAST',520,180,{f:FM,size:12,c:inb?C.green:C.coral});
+      if(g.sayT>0)bubble(c,g.say.replace('Patient: ',''),140,110,{bg:g.reported?C.paper:C.amber});}};
+  return g;}};
+
+/* --- DVA --- */
+TESTS.dva={name:'Dynamic visual acuity',make(){
+  const F=CASE.F,SL='CDHKNORSVZ',snel=['20/200','20/160','20/125','20/100','20/80','20/63','20/50','20/40','20/32','20/25','20/20'];
+  const lines=snel.map(()=>Array.from({length:5},()=>pick(SL.split(''))));
+  const misread=(row)=>{const r=[...row];const idx=[0,1,2,3,4].sort(()=>Math.random()-0.5).slice(0,3);idx.forEach(i=>{let n;do{n=pick(SL.split(''));}while(n===r[i]);r[i]=n;});return r;};
+  const r=Rhythm(2,1.7,2.4);
+  const errsOf=(i,said)=>said.map((ch,k)=>ch!==lines[i][k]?k:-1).filter(k=>k>=0);
+  const ORD=['1st','2nd','3rd','4th','5th'];
+  const g={phase:'place',chair:200,drag:false,log:[],li:0,readT:0,mark:null,marks:{},stopped:false,stable:0,keys:['ArrowUp','ArrowDown'],padLabels:{ArrowUp:'Chair closer to chart',ArrowDown:'Chair farther'},chairErr:0,
+    init(){setPrompt('<b>Setup:</b> the ETDRS chart is calibrated for <b>4 m</b>. Move the patient’s chair to the correct distance (▲ ▼, the buttons, or drag the chair), then confirm.');
+      setCtrl(row(btn('Move chair 0.5 m farther',()=>g.mv(0.5),'',{id:'dvF5'}),btn('Move chair 0.1 m farther',()=>g.mv(0.1),'',{id:'dvF1'}),btn('Move chair 0.1 m closer',()=>g.mv(-0.1),'',{id:'dvC1'}),btn('Confirm chair position',()=>g.confirmChair(),'primary',{id:'dvOK'})));},
+    dist(){return(g.chair-48)/100;},
+    mv(m){if(g.phase!=='place')return;g.chair=clamp(g.chair+m*100,90,470);g.say=`Chair at ${g.dist().toFixed(1)} m.`;g.sayT=0.6;},
+    keydown(k,rep){if(g.phase==='place'){g.mv(k==='ArrowUp'?-0.1:0.1);return;}if(rep||g.phase!=='dynamic')return;r.press(k);g.yt=k==='ArrowRight'?14:-14;},
+    confirmChair(){g.chairErr=Math.abs(g.dist()-4);if(g.chairErr>0.15){g.say=`Not at the test distance yet: the chair is ${g.dist().toFixed(1)} m from the chart.`;g.sayT=1.5;return;}g.phase='static';g.log=[];g.li=0;g.readT=0;g.keys=[];setPad([]);
+      setPrompt('<b>Static acuity:</b> the patient reads down the chart aloud. Every misread letter is boxed on the chart and underlined in the transcript, and each line is marked ✓ or ✗. Choose the <b>last line read with no errors</b>, then confirm.');g.lineUI('Confirm static line');},
+    lineUI(lbl){const lab=el('label','',`Last line read with no errors`);lab.htmlFor='dvaLine';const sel=el('select');sel.id='dvaLine';sel.append(new Option('Choose a line…',''));snel.forEach((s,i)=>sel.append(new Option(`Line ${i+1} (${s})`,String(i))));sel.onchange=()=>{g.mark=sel.value===''?null:+sel.value;};
+      const f=el('div','field');f.append(lab,sel);setCtrl([f,row(btn(lbl,()=>g.confirmLine(),'primary',{id:'dvLineOK'}))]);},
+    confirmLine(){if(g.mark==null){g.say='Choose a line first.';g.sayT=1.5;$('#dvaLine').focus();return;}
+      if(g.phase==='static'){g.marks.s=g.mark;g.mark=null;g.stopped=false;g.phase='dynamic';g.log=[];g.li=0;g.readT=0;g.keys=['ArrowLeft','ArrowRight'];g.padLabels={ArrowLeft:'Turn to pt LEFT',ArrowRight:'Turn to pt RIGHT'};setPad(g.keys);g.r=r;
+        setPrompt('<b>Dynamic acuity:</b> you generate the motion. Oscillate the head at <b>2 Hz</b>: alternate ◀ ▶ each time the metronome ball reaches an end (240 bpm). The patient only reads while you stay on rhythm. Then choose the last line read with no errors.');g.lineUI('Confirm dynamic line');}
+      else{g.marks.d=g.mark;const sm=g.marks.s,dm=g.marks.d,loss=sm-dm;
+        const obs=[{short:'Static line',q:'Static line',said:snel[sm],truth:snel[F.dva.s],ok:sm===F.dva.s},{short:'Dynamic line',q:'Dynamic line',said:snel[dm],truth:snel[F.dva.d],ok:dm===F.dva.d}];
+        const notes=[];let tech=40+60*r.frac();if(g.chairErr>0.08){tech-=10;notes.push('Set the chart distance precisely; acuity lines depend on it.');}if(r.frac()<0.7)notes.push('Stay near 2 Hz; slowing down lets the patient use smooth pursuit to read.');
+        finish('dva',{summary:`Static ${snel[sm]} → dynamic ${snel[dm]}: ${loss} line${loss===1?'':'s'} lost ${loss>=3?'(abnormal)':'(within normal)'}`,tech,notes,obs,data:{loss}});}},
+    pdown(x,y){if(g.phase==='place'){if(Math.abs(x-400)<60&&Math.abs(y-g.chair)<40)g.drag=true;return;}const i=g.lineAt(x,y);if(i!=null){g.mark=i;const s=$('#dvaLine');if(s)s.value=String(i);}},
+    pmove(x,y){if(g.drag)g.chair=clamp(y,90,470);},pup(){g.drag=false;},
+    lineAt(x,y){if(x<30||x>360)return null;for(let i=0;i<11;i++){const ly=g.ly(i)-g.fs(i)*0.35;if(Math.abs(y-ly)<Math.max(9,g.fs(i)*0.5+5))return i;}return null;},
+    ly(i){let y=60;for(let k=0;k<i;k++)y+=g.fs(k)+12;return y;},fs(i){return 30-i*2.15;},
+    update(dt){g.sayT=(g.sayT||0)-dt;if(g.phase==='static'||g.phase==='dynamic'){const truth=g.phase==='static'?F.dva.s:F.dva.d;
+        if(g.phase==='dynamic'){r.tick(dt);g.yaw=(g.yaw||0)+((g.yt||0)-(g.yaw||0))*Math.min(1,dt*18);g.stable=r.ok()?g.stable+dt:0;if(!r.live())g.yt=0;}
+        const go=g.phase==='static'||g.stable>0.8;if(go&&!g.stopped){g.readT+=dt;if(g.readT>1.1){g.readT=0;if(g.li<=Math.min(10,truth+2)){const said=g.li<=truth?lines[g.li]:misread(lines[g.li]);g.log.push([g.li,said]);{const ne=errsOf(g.li,said).length;g.say=`Patient reads line ${g.li+1}: “${said.join(' ')}”. ${ne?ne+' error'+(ne>1?'s':''):'No errors'}.`;}g.sayT=1;g.li++;}else{g.log.push([null,'I can’t make out anything below that.']);g.say='Patient: “I can’t make out anything below that.”';g.sayT=1.5;g.stopped=true;}}}}},
+    desc(){if(g.phase==='place')return `<p>The patient’s chair is ${g.dist().toFixed(2)} m from the chart. The chart is calibrated for 4 m.</p>`;
+      const chart=lines.map((l,i)=>`<li>Line ${i+1} (${snel[i]}): ${l.join(' ')}</li>`).join('');
+      const heard=g.log.map(([i,s])=>{if(i==null)return `<li>${s}</li>`;const er=errsOf(i,s);return `<li>${er.length?'✗':'✓'} Line ${i+1}: “${s.join(' ')}” — ${er.length?`<b>${er.length} error${er.length>1?'s':''}</b>: ${er.map(k=>`${ORD[k]} letter is ${lines[i][k]}, read as ${s[k]}`).join('; ')}`:'no errors'}</li>`;}).join('');
+      const firstBad=g.log.find(([i,s])=>i!=null&&errsOf(i,s).length);
+      return `<p>${g.phase==='static'?'Static acuity: the head is still.':`Dynamic acuity: you are oscillating the head at ${r.hz.toFixed(1)} Hz (${r.state()}). ${!g.stopped&&g.stable<0.8?'Reading is paused until you are on rhythm.':''}`}</p>
+        <div style="display:flex;flex-wrap:wrap;gap:16px"><div><p><b>Chart</b></p><ul class="plain">${chart}</ul></div><div><p><b>Patient has read</b></p><ul class="plain">${heard||'<li>Nothing yet.</li>'}</ul>${firstBad?`<p>First line with an error: line ${firstBad[0]+1}.</p>`:''}</div></div>`;},
+    draw(c){bg(c);
+      if(g.phase==='place'){c.fillStyle=C.floor;c.fillRect(250,30,300,450);c.fillStyle=C.paper;c.fillRect(340,30,120,14);T(c,'ETDRS chart · calibrated for 4 m',400,24,{a:'center',f:FM,size:11,c:C.amber});
+        for(let m=0;m<=4.2;m+=0.5){const y=48+m*100;c.strokeStyle=C.ctl;c.beginPath();c.moveTo(250,y);c.lineTo(550,y);c.stroke();T(c,`${m.toFixed(1)} m`,560,y+4,{f:FM,size:11,c:C.muted});}
+        c.fillStyle=C.gown;rr(c,370,g.chair-24,60,48,8);c.fill();c.strokeStyle=C.muted;c.lineWidth=1.5;c.stroke();c.fillStyle=C.hair;c.beginPath();c.arc(400,g.chair-6,16,0,7);c.fill();c.strokeStyle=C.muted;c.stroke();
+        T(c,`${g.dist().toFixed(2)} m`,330,g.chair+5,{a:'right',f:FM,size:14,w:600,c:C.amber});label(c,'patient chair',400,g.chair+40,C.muted,'center');return;}
+      c.fillStyle=C.paper;rr(c,24,20,340,440,6);c.fill();
+      for(let i=0;i<11;i++){const y=g.ly(i),fs=g.fs(i);if(g.mark===i||(g.marks.s===i&&g.phase==='dynamic')){c.fillStyle=g.mark===i?'rgba(240,178,62,.45)':'rgba(124,207,227,.35)';c.fillRect(30,y-fs*0.85,330,fs+8);}
+        T(c,lines[i].join(' '),195,y,{a:'center',f:'Arial,Helvetica,sans-serif',w:700,size:fs,c:C.ink,b:'alphabetic'});T(c,snel[i],352,y,{a:'right',f:FM,size:9,c:'#555555'});
+        const rd=g.log.find(l=>l[0]===i);if(rd){const er=errsOf(i,rd[1]);T(c,er.length?'✗':'✓',34,y,{f:FB,w:700,size:15,c:er.length?'#a3271b':'#1d6b3f'});
+          if(er.length){c.save();c.font=`700 ${fs}px Arial,Helvetica,sans-serif`;const tot=c.measureText(lines[i].join(' ')).width,x0=195-tot/2;c.strokeStyle='#a3271b';c.lineWidth=2.5;er.forEach(k=>{const bx=x0+c.measureText(lines[i].slice(0,k).join(' ')+(k?' ':'')).width,bw=c.measureText(lines[i][k]).width;c.strokeRect(bx-3,y-fs*0.86,bw+6,fs*1.02);});c.restore();}}}
+      T(c,g.phase==='static'?'STATIC ACUITY':'DYNAMIC ACUITY',390,40,{f:FD,w:700,size:22,c:C.amber});
+      let ly=74;g.log.slice(-9).forEach(([i,said])=>{if(i==null){T(c,said,390,ly,{f:FM,size:12.5,c:C.muted});ly+=24;return;}const er=errsOf(i,said);c.save();c.font=`400 12.5px ${FM}`;const pre=`Line ${i+1}: `;let x=390;c.fillStyle=C.text;c.fillText(pre,x,ly);x+=c.measureText(pre).width;const cw=c.measureText('M').width;
+        said.forEach((ch,k)=>{const bad=er.includes(k);c.fillStyle=bad?C.coral:C.text;c.font=`${bad?700:400} 12.5px ${FM}`;c.fillText(ch,x,ly);if(bad)c.fillRect(x-1,ly+3,cw+2,2.5);x+=cw*2;});
+        c.font=`700 12.5px ${FM}`;c.fillStyle=er.length?C.coral:C.green;c.fillText(er.length?`✗ ${er.length} wrong`:'✓',x+4,ly);c.restore();ly+=24;});
+      if(g.phase==='dynamic'){drawTop(c,700,330,30,g.yaw||0,{labels:false});drawRhythm(c,390,316,250,r);if(!g.stopped&&g.stable<0.8)T(c,'Reading paused until you are on rhythm',390,410,{f:FM,size:12,c:C.muted});}}};
+  return g;}};
+
+/* --- VOR sim used by slow VOR and HIT --- */
+function vorStep(st,yaw,def){const dy=yaw-st.py;st.py=yaw;const dir=dy>0?'R':'L';const gain=Math.abs(dy)>0.0001&&def[dir]?0.35:1;st.e-=dy*gain;const err=yaw+st.e;
+  if(Math.abs(err)>3.2&&(Math.abs(dy)<0.25||Math.abs(err)>9)){st.e=-yaw;st.sacc++;st.last=dir;st.lastT=RT;st[dir]=(st[dir]||0)+1;}return st;}
+
+/* --- Slow VOR --- */
+TESTS.svor={name:'Slow VOR (2 Hz head oscillation)',make(){
+  const F=CASE.F,r=Rhythm(2,1.7,2.4);
+  const g={r,phase:'osc',yaw:0,yt:0,st:{e:0,py:0,sacc:0},keys:['ArrowLeft','ArrowRight'],padLabels:{ArrowLeft:'Turn to pt LEFT',ArrowRight:'Turn to pt RIGHT'},need:4,rt:0,
+    init(){setPrompt('Patient keeps their eyes on your nose. Oscillate the head at <b>2 Hz</b>: alternate ◀ ▶ each time the metronome ball reaches an end. After 4 s on rhythm you’ll get a slowed eye-cam replay. Look for <b>corrective saccades</b> and which way the head was turning when they happened.');},
+    keydown(k,rep){if(rep||g.phase!=='osc')return;r.press(k);g.yt=k==='ArrowRight'?16:-16;},
+    update(dt){if(g.phase==='osc'){r.tick(dt);g.yaw+=(g.yt-g.yaw)*Math.min(1,dt*18);if(!r.live())g.yt=0;vorStep(g.st,g.yaw,F.svor);
+        if(r.inBand>=g.need){g.phase='replay';g.rt=0;g.st={e:0,py:0,sacc:0};g.keys=[];setPad([]);g.r=null;setPrompt('<b>Eye-cam replay, slowed 6×.</b> Watch for the eyes being dragged with the head, then snapping back to your nose.');g.say='Replay starting.';g.sayT=1;}}
+      else if(g.phase==='replay'){g.rt+=dt/6;g.sayT-=dt;g.yaw=16*Math.sin(g.rt*2*Math.PI*2);const n0=g.st.sacc;vorStep(g.st,g.yaw,F.svor);if(g.st.sacc>n0){g.say=`Corrective saccade while the head turned toward the patient’s ${sw(g.st.last)}.`;g.sayT=1.2;}
+        if(g.rt>1.0&&!g.asked){g.asked=true;const t=F.svor.R&&F.svor.L?'both':F.svor.R?'R':F.svor.L?'L':'none';
+          ask([{id:'s',short:'Slow VOR',q:'Corrective saccades during slow VOR?',options:[['none','None'],['R','With turns toward pt RIGHT'],['L','With turns toward pt LEFT'],['both','Both directions']],correct:t}],obs=>finish('svor',{summary:`Slow VOR: corrective saccades — ${obs[0].said.toLowerCase()}`,tech:50+50*r.frac(),notes:r.frac()<0.7?['Stay close to 2 Hz.']:[],obs,again:['Watch the slow VOR replay again',()=>{G=TESTS.svor.make();G.id='svor';G.phase='replay';G.rt=0;G.asked=true;G.keys=[];G.r=null;setCtrl([]);focusEl(cv);}]}));}
+        if(g.rt>1.6&&g.asked)g.rt=0;}},
+    desc(){const recent=g.st.lastT!=null&&RT-g.st.lastT<0.5;
+      if(g.phase==='osc')return `<p>You are oscillating the head: rhythm ${r.hz.toFixed(1)} Hz (target 2 Hz), ${r.state()}. On rhythm ${r.inBand.toFixed(1)} of ${g.need} s.</p><p>${Math.abs(g.yaw)<1?'The head is centered.':`Head turned ${Math.abs(Math.round(g.yaw))}° toward the patient’s ${R2(g.yaw)}.`}</p>`;
+      return `<p>Replay, slowed 6×. The head is turning toward the patient’s ${R2(g.yaw)}.</p><p>${recent?'The eyes were dragged along with the head, then made a quick corrective jump back to your nose.':'The eyes are on your nose.'}</p><p>Corrective saccades in this replay: ${g.st.R||0} while turning toward the patient’s right, ${g.st.L||0} while turning toward the patient’s left.</p>`;},
+    draw(c){bg(c);const ex={x:g.st.e/22,y:0,r:0};
+      drawFace(c,220,230,120,{yaw:g.yaw*1.5,g:ex,labels:false});label(c,'FACE-ON · pt RIGHT on your left',220,440,C.muted,'center');
+      drawEyes(c,420,30,360,170,ex,ex,{tag:g.phase==='replay'?'EYE CAM · slowed 6×':'EYE ZOOM'});
+      const hd=g.yaw>0.5?'head → pt RIGHT':g.yaw<-0.5?'head → pt LEFT':'';T(c,hd,600,226,{a:'center',f:FM,size:12,c:C.amber});
+      if(g.phase==='osc'){drawRhythm(c,430,300,340,r);progress(c,430,380,340,r.inBand/g.need,`On rhythm ${r.inBand.toFixed(1)} / ${g.need} s`,C.green);}
+      else{cine(c,g.rt*6,'REPLAY · SLOW VOR');T(c,`Corrective saccades: toward pt R ${g.st.R||0} · toward pt L ${g.st.L||0}`,430,260,{f:FM,size:12,c:C.text});}}};
+  return g;}};
+
+/* Examiner's hands on the head, face-on view. They follow the head as it turns. */
+function drawClinHands(c,cx,cy,s,yaw){
+  const yr=yaw*Math.PI/180,hx=cx-Math.sin(yr)*s*0.12,OL='#8a6a52';c.save();c.lineCap='round';c.lineJoin='round';
+  for(const sd of[-1,1]){const wf=clamp(1+sd*Math.sin(yr)*0.75,0.5,1.55);const pw=s*0.28*wf,ph=s*0.66,px=hx+sd*(s*0.66+pw*0.2),py=cy+s*0.12;
+    const wx=px+sd*s*0.1,wy=py+ph*0.5,ex=wx+sd*s*0.62,ey=wy+s*0.95;
+    c.strokeStyle='#27475a';c.lineWidth=s*0.36;c.beginPath();c.moveTo(cx+sd*s*2.6,cy+s*2.7);c.lineTo(ex,ey);c.stroke();
+    c.strokeStyle=OL;c.lineWidth=s*0.26+3;c.beginPath();c.moveTo(ex,ey);c.lineTo(wx,wy);c.stroke();c.strokeStyle=C.hand;c.lineWidth=s*0.26;c.stroke();
+    for(let i=0;i<4;i++){const fx0=px+sd*pw*(0.3-i*0.24),fy0=py-ph*0.36,ln=s*(0.3-Math.abs(i-1.2)*0.045);c.beginPath();c.moveTo(fx0,fy0);c.lineTo(fx0-sd*s*0.035,fy0-ln);c.strokeStyle=OL;c.lineWidth=s*0.085+3;c.stroke();c.strokeStyle=C.hand;c.lineWidth=s*0.085;c.stroke();}
+    c.fillStyle=C.hand;c.strokeStyle=OL;c.lineWidth=2;rr(c,px-pw/2,py-ph*0.42,pw,ph,Math.min(pw,ph)*0.42);c.fill();c.stroke();
+    const tx=px-sd*pw*0.35,ty=py+ph*0.3;c.beginPath();c.moveTo(tx,ty);c.lineTo(tx-sd*s*0.15*wf,ty-s*0.05);c.strokeStyle=OL;c.lineWidth=s*0.1+3;c.stroke();c.strokeStyle=C.hand;c.lineWidth=s*0.1;c.stroke();}
+  c.restore();}
+
+/* --- Head impulse --- */
+TESTS.hit={name:'Head impulse test',make(){
+  const F=CASE.F;
+  const g={phase:'hands',hands:{L:false,R:false},fix:false,tilt:false,yaw:0,imp:[],down:null,rep:null,slow:0,pred:0,keys:[],padLabels:{ArrowLeft:'Flick to pt LEFT',ArrowRight:'Flick to pt RIGHT'},say:'',sayT:0,lastEv:'',
+    init(){setPrompt('<b>Setup:</b> place both hands on the sides of the head (buttons, or click each side), tilt the chin down about 30° so the horizontal canals are level, then cue the patient to fix on your nose.');g.ui();},
+    ui(){if(g.phase!=='hands')return;const set=(k,v)=>()=>{if(k==='tilt'||k==='fix')g[k]=true;else g.hands[k]=true;g.ui();g.check();};
+      setCtrl(row(btn('Place your hand on the patient’s left side of the head',set('L'),'',{id:'hitL',pressed:g.hands.L}),btn('Place your hand on the patient’s right side of the head',set('R'),'',{id:'hitR',pressed:g.hands.R}),btn('Tilt the chin down about 30°',set('tilt'),'',{id:'hitTilt',pressed:g.tilt}),btn('Cue: “Keep your eyes on my nose”',set('fix'),'',{id:'hitFix',pressed:g.fix})));},
+    check(){if(g.phase==='hands'&&g.hands.L&&g.hands.R&&g.fix&&g.tilt){g.phase='go';g.keys=['ArrowLeft','ArrowRight'];setPad(g.keys);setCtrl([]);
+      setPrompt('<b>Impulses:</b> tap ◀ or ▶ (or its button) as a <b>quick flick</b>: small (10–20°), fast, and in an <b>unpredictable</b> direction. Each impulse plays once at real speed, then replays slowed 5× so you can watch your hands, the head and the eyes. Get at least 3 good impulses each way.');g.say='Hands placed, chin tilted and fixation cued. Ready for impulses.';g.sayT=1.5;focusEl($('#pad-ArrowLeft'));}},
+    pdown(x,y){if(g.phase!=='hands')return;if(Math.hypot(x-(400-88),y-250)<55)g.hands.L=true;if(Math.hypot(x-(400+88),y-250)<55)g.hands.R=true;g.ui();g.check();},
+    keydown(k,rep){if(g.phase!=='go'||rep||g.rep)return;g.down={k,t:RT};},
+    keyup(k){if(!g.down||g.down.k!==k||g.rep)return;const d=RT-g.down.t;g.down=null;const dir=k==='ArrowRight'?'R':'L';
+      if(d>0.22){g.slow++;g.say='Too slow — make it a quick, small flick: press and release fast.';g.sayT=1.6;return;}
+      const last=g.imp.slice(-3).map(x=>x.dir);if(last.length===3&&last.every(x=>x===dir)){g.pred++;g.say='Predictable — mix up the direction.';g.sayT=1.6;}
+      g.imp.push({dir});g.rep={dir,t:0,st:{e:0,py:0},sac:false,pass:0};},
+    update(dt){g.sayT-=dt;if(g.rep){const R=g.rep;R.t+=R.pass?dt/5:dt;const t=R.t,sg=R.dir==='R'?1:-1;const y=t<0.12?sg*20*ease(t/0.12):sg*20;g.yaw=y;
+        const st=R.st,dy=y-st.py;st.py=y;if(t<0.12){st.e-=dy*(F.hit[R.dir]?0.25:1);}else if(t>0.2&&Math.abs(y+st.e)>1){st.e=-y;R.sac=true;}
+        if(!R.pass&&t>0.55){g.rep={dir:R.dir,t:-0.04,st:{e:0,py:0},sac:false,pass:1};g.yaw=0;return;}
+        if(R.pass&&t>0.42){const d=R.dir,sac=R.sac;g.rep=null;g.yaw=0;const n=x=>g.imp.filter(i=>i.dir===x).length;
+          g.lastEv=`Impulse toward the patient’s ${sw(d)}: ${sac?'the eyes moved with the head, then made a quick catch-up saccade back to your nose.':'the eyes stayed on your nose the whole time.'}`;g.say=`${g.lastEv} Impulses: left ${n('L')} of 3, right ${n('R')} of 3.`;g.sayT=2;
+          if(n('R')>=3&&n('L')>=3&&!g.asked){g.asked=true;g.keys=[];setPad([]);
+          const yn=[['yes','Corrective saccade'],['no','No saccade — eyes stayed on target']];
+          ask([{id:'r',short:'HIT to pt R',q:'Impulses toward patient’s RIGHT:',options:yn,correct:F.hit.R?'yes':'no'},{id:'l',short:'HIT to pt L',q:'Impulses toward patient’s LEFT:',options:yn,correct:F.hit.L?'yes':'no'}],
+            obs=>finish('hit',{summary:`Toward pt R: ${obs[0].said.toLowerCase()}; toward pt L: ${obs[1].said.toLowerCase()}`,tech:100-g.slow*8-g.pred*10,notes:[g.slow?'Impulses must be fast and small; slow turns let pursuit hide the deficit.':null,g.pred?'Keep the direction unpredictable.':null].filter(Boolean),obs}));}}}},
+    desc(){const n=x=>g.imp.filter(i=>i.dir===x).length;if(g.phase==='hands')return `<p>Top view of the patient’s head. Your left hand: ${g.hands.L?'placed':'not placed'}. Your right hand: ${g.hands.R?'placed':'not placed'}. Chin tilted down 30°: ${g.tilt?'yes':'not yet'}. Fixation cue: ${g.fix?'given':'not given'}.</p>`;
+      const R=g.rep;const act=!R?'Your hands cup the sides of the patient’s head, palms over the ears and thumbs on the cheeks. The head is centered and the patient is fixing on your nose. Ready for the next impulse.':`${R.pass?'Replay, slowed 5×':'Real speed'}: your hands ${R.t<0.12?`turn the head quickly about 20° toward the patient’s ${sw(R.dir)}`:`have stopped the head, turned toward the patient’s ${sw(R.dir)}`}. ${R.sac?'The eyes were carried with the head and have just jumped back to your nose.':R.t>=0.12&&Math.abs(g.yaw+R.st.e)>1?'The eyes have been carried off your nose along with the head.':'The eyes are on your nose.'}`;
+      return `<p>${act}</p><p>Good impulses: toward the patient’s left ${n('L')} of 3, toward the right ${n('R')} of 3.</p>${g.lastEv?`<p>Last result: ${g.lastEv}</p>`:''}`;},
+    draw(c){bg(c);
+      if(g.phase==='hands'){drawTop(c,400,250,90,0,{hands:g.hands});[[-1,'L'],[1,'R']].forEach(([sd,k])=>{if(!g.hands[k]){c.strokeStyle=C.amber;c.setLineDash([5,5]);c.lineWidth=2;c.beginPath();c.arc(400+sd*88,250,40,0,7);c.stroke();c.setLineDash([]);}});
+        T(c,'TOP VIEW · place your hands',400,440,{a:'center',f:FM,size:12,c:C.muted});T(c,`Chin down 30°: ${g.tilt?'✓':'○'}    Fixation cue: ${g.fix?'✓':'○'}`,400,40,{a:'center',f:FM,size:13,c:C.text});return;}
+      const R=g.rep,st=R?R.st:{e:0},ex={x:st.e/30,y:0,r:0},fx=440,fy=205,fs=112;
+      drawTop(c,120,330,42,g.yaw,{hands:{L:true,R:true},labels:false});label(c,'TOP VIEW',120,410,C.muted,'center');
+      drawFace(c,fx,fy,fs,{yaw:g.yaw*2,g:ex,labels:false,pitch:0.07});drawClinHands(c,fx,fy,fs,g.yaw*2);
+      label(c,'FACE-ON · your hands on the patient’s head',fx,H-12,C.text,'center');
+      drawEyes(c,596,14,190,104,ex,ex,{tag:R&&R.pass?'EYE CAM · slowed 5×':'EYE ZOOM'});
+      const n=d=>g.imp.filter(x=>x.dir===d).length;T(c,`Pt LEFT: ${n('L')}/3   Pt RIGHT: ${n('R')}/3`,20,36,{f:FM,size:13});
+      if(R){T(c,`Impulse → patient’s ${R.dir==='R'?'RIGHT':'LEFT'}`,20,70,{f:FD,w:700,size:24,c:C.amber});T(c,R.pass?'REPLAY · slowed 5×':'REAL SPEED',20,92,{f:FM,size:12,c:C.text});
+        if(R.sac)T(c,'↩ catch-up saccade',596,140,{f:FM,size:12,c:C.amber});}
+      if(g.sayT>0&&!g.lastEv)bubble(c,g.say,300,130,{bg:C.amber});}};
+  return g;}};
+
+/* --- Head-shake --- */
+TESTS.hsn={name:'Head-shake nystagmus',make(){
+  const F=CASE.F,r=Rhythm(2,1.6,2.5);
+  const g={r,phase:'prep',gog:false,yaw:0,yt:0,keys:['ArrowLeft','ArrowRight'],padLabels:{ArrowLeft:'Shake to pt LEFT',ArrowRight:'Shake to pt RIGHT'},ct:0,
+    init(){setPrompt('Block fixation first, then shake the head side to side <b>20 times at 2 Hz</b> (alternate ◀ ▶ each time the metronome ball reaches an end). When you stop, watch the eyes.');g.ui();},
+    ui(){setCtrl(g.phase==='prep'?row(btn('Infrared goggles on',()=>{g.gog=!g.gog;g.ui();g.say=g.gog?'Goggles on: fixation blocked.':'Goggles off.';g.sayT=1;},'',{id:'hsG',pressed:g.gog})):[]);},
+    keydown(k,rep){if(rep||g.phase==='scene')return;if(g.phase==='prep'){g.phase='shake';g.ui();}r.press(k);g.yt=k==='ArrowRight'?28:-28;},
+    update(dt){g.sayT=(g.sayT||0)-dt;if(g.phase==='shake'){r.tick(dt);g.yaw+=(g.yt-g.yaw)*Math.min(1,dt*16);const cyc=Math.floor(r.presses/2);if(cyc!==g._cyc&&cyc%5===0&&cyc>0){g._cyc=cyc;g.say=`${cyc} of 20 cycles.`;g.sayT=0.8;}
+        if(cyc>=20){g.phase='scene';g.ct=0;g.keys=[];g.r=null;setPad([]);setPrompt('<b>Stop.</b> Watch the eyes now — what is the fast phase doing?');g.say=`Shaking stopped. ${nysDesc(g.spec())}`;g.sayT=3;}}
+      else if(g.phase==='scene'){g.yaw*=0.9;g.ct+=dt;if(g.ct>7&&!g.asked){g.asked=true;
+        ask([{id:'h',short:'Post-HSN',q:'After head-shake, the nystagmus was:',options:OBS_DIR,correct:dirLabel(F.hsn)}],obs=>{const notes=[];let tech=40+60*r.frac();if(!g.gog){tech-=30;notes.push('Without goggles the patient can suppress peripheral nystagmus with fixation. Block fixation first.');}if(r.frac()<0.7)notes.push('Aim for a steady 2 Hz.');
+          finish('hsn',{summary:`Post–head-shake: ${obs[0].said.toLowerCase()}${g.gog?'':' (no goggles)'}`,tech,notes,obs});});}}},
+    spec(){if(!F.hsn)return null;let am=F.hsn.amp*Math.exp(-g.ct/(F.hsn.v?9:4.5));if(am<0.05)am=0;if(!g.gog&&F.hsn.v===0)am*=0.2;return{...F.hsn,amp:am};},
+    desc(){if(g.phase!=='scene')return `<p>Goggles: ${g.gog?'on, fixation blocked':'off'}. ${g.phase==='prep'?'Ready to shake.':`Shaking: ${Math.min(20,Math.floor(r.presses/2))} of 20 cycles, ${r.hz.toFixed(1)} Hz (${r.state()}).`}</p>`;
+      return `<p>Shaking stopped ${g.ct.toFixed(1)} s ago. ${g.gog?'Goggle view.':'Room light view.'}</p><p>${nysDesc(g.spec())}</p>`;},
+    draw(c){bg(c);
+      if(g.phase!=='scene'){drawTop(c,230,270,70,g.yaw,{goggles:g.gog});drawRhythm(c,430,200,340,r);T(c,`Cycles ${Math.min(20,Math.floor(r.presses/2))} / 20`,430,290,{f:FD,w:700,size:30,c:C.amber});progress(c,430,310,340,Math.floor(r.presses/2)/20,'');return;}
+      const e=nys(g.spec(),RT);if(g.gog){drawEyes(c,40,30,720,296,e,e,{ir:true,clock:g.ct});drawTrace(c,40,336,720,100);}else{drawFace(c,400,230,150,{g:e});drawEyes(c,560,330,224,120,e,e,{});}
+      cine(c,g.ct,'POST HEAD-SHAKE');}};
+  return g;}};
+
+/* --- Skull vibration --- */
+TESTS.vib={name:'Skull vibration (provocative)',make(){
+  const F=CASE.F;
+  const g={gog:false,hold:null,ht:0,sides:{},keys:[],say:'',sayT:0,miss:0,
+    init(){setPrompt('Selected test. Block fixation, then apply the vibrator to a <b>mastoid process</b> for <b>5–10 s</b> while you watch the eyes: use the start and stop buttons, or click and hold on a mastoid. You’re standing <b>behind</b> the patient, so their right is on your right.');g.ui();},
+    ui(){const vb=k=>btn(g.hold===k?`Stop vibration on the patient’s ${sw(k)} mastoid`:`Start vibration on the patient’s ${sw(k)} mastoid`,()=>{g.hold===k?g.stop():g.start(k);},'',{id:'vb'+k,pressed:g.hold===k});
+      setCtrl(row(btn('Infrared goggles on',()=>{g.gog=!g.gog;g.ui();},'',{id:'vbG',pressed:g.gog}),vb('L'),vb('R'),btn('Record findings',()=>g.askIt(),'primary',{id:'vbRec'})));},
+    m(){return{L:[200,270],R:[340,270]};},
+    start(k){if(g.hold)g.stop();g.hold=k;g.ht=0;g.ui();g.say=`Vibration on the patient’s ${sw(k)} mastoid.`;g.sayT=1;},
+    stop(){if(!g.hold)return;g.sides[g.hold]={d:g.ht};g.say=`Vibration stopped after ${g.ht.toFixed(1)} s.`;g.sayT=1.2;g.hold=null;g.ui();},
+    pdown(x,y){const m=g.m();const k=Math.hypot(x-m.L[0],y-m.L[1])<16?'L':Math.hypot(x-m.R[0],y-m.R[1])<16?'R':null;if(!k){g.miss++;g.say='Find the mastoid — just behind and below the ear.';g.sayT=1.6;return;}g.start(k);g.ptr=true;},
+    pup(){if(g.ptr){g.ptr=false;g.stop();}},
+    update(dt){g.sayT-=dt;if(g.hold){g.ht+=dt*2;const s=Math.floor(g.ht);if(s!==g._s&&(s===5||s===10)){g._s=s;g.say=`${s} seconds of vibration.`;g.sayT=0.8;}}},
+    askIt(){if(!Object.keys(g.sides).length){g.say='Apply vibration to at least one mastoid first.';g.sayT=1.6;return;}g.stop();ask([{id:'v',short:'SVIN',q:'During vibration, the nystagmus was:',options:OBS_DIR,correct:dirLabel(F.vib)}],obs=>{const notes=[];let tech=100;const ds=Object.values(g.sides).map(x=>x.d);if(ds.some(d=>d<5||d>10.5)){tech-=25;notes.push('Apply vibration for 5–10 s.');}if(!g.gog){tech-=30;notes.push('This test is done with fixation removed.');}if(g.miss>1)tech-=10;
+      finish('vib',{summary:`Skull vibration: ${obs[0].said.toLowerCase()}${g.gog?'':' (no goggles)'}`,tech,notes,obs});});},
+    sp(){return g.hold&&F.vib?{...F.vib,amp:F.vib.amp*Math.min(1,g.ht/1.5)*(g.gog?1:0.2)}:null;},
+    desc(){const done=Object.entries(g.sides).map(([k,v])=>`${sw(k)} mastoid ${v.d.toFixed(1)} s`).join(', ');
+      return `<p>View from behind the patient. Goggles: ${g.gog?'on, fixation blocked':'off'}. Vibrator: ${g.hold?`on the patient’s ${sw(g.hold)} mastoid for ${g.ht.toFixed(1)} s (target 5–10 s)`:'off'}.${done?` Completed: ${done}.`:''}</p>${g.hold?`<p>${nysDesc(g.sp())}</p>`:''}`;},
+    draw(c){bg(c);const cx=270;c.fillStyle=C.gown;rr(c,cx-150,330,300,150,60);c.fill();c.fillStyle=C.skin2;c.fillRect(cx-35,260,70,80);
+      c.fillStyle=C.skin2;c.beginPath();c.ellipse(cx-92,235,14,30,0,0,7);c.ellipse(cx+92,235,14,30,0,0,7);c.fill();
+      c.fillStyle=C.hair;c.beginPath();c.ellipse(cx,200,90,110,0,0,7);c.fill();c.strokeStyle=C.muted;c.lineWidth=2;c.stroke();if(g.gog){c.strokeStyle='#000';c.lineWidth=8;c.beginPath();c.moveTo(cx-90,210);c.quadraticCurveTo(cx,230,cx+90,210);c.stroke();}
+      const m=g.m();['L','R'].forEach(k=>{c.beginPath();c.arc(...m[k],10,0,7);c.strokeStyle=g.sides[k]?C.green:C.amber;c.lineWidth=2;c.setLineDash(g.hold===k?[]:[3,3]);c.stroke();c.setLineDash([]);});
+      label(c,'PT LEFT',m.L[0]-30,m.L[1]+40,C.muted,'center');label(c,'PT RIGHT',m.R[0]+30,m.R[1]+40,C.muted,'center');T(c,'VIEW FROM BEHIND',cx,40,{a:'center',f:FM,size:12,c:C.muted});
+      if(g.hold){const p=m[g.hold];c.fillStyle=C.amber;rr(c,p[0]-8+(RM.matches?0:Math.sin(RT*90)*1.5),p[1]-40,16,44,4);c.fill();}
+      const e=nys(g.sp(),RT);
+      drawEyes(c,470,40,310,170,e,e,{ir:g.gog,clock:g.hold?g.ht:null,tag:'EYE ZOOM · room light'});
+      if(g.hold&&g.gog)drawTrace(c,470,350,310,100);
+      if(g.hold){progress(c,470,250,310,g.ht/10,`Vibration ${g.ht.toFixed(1)} s (target 5–10)`,g.ht>=5&&g.ht<=10?C.green:C.amber);cine(c,g.ht,'VIBRATION');}
+      Object.entries(g.sides).forEach(([k,v],i)=>T(c,`Pt ${k==='R'?'RIGHT':'LEFT'} mastoid: ${v.d.toFixed(1)} s`,470,300+i*22,{f:FM,size:12}));
+      if(g.sayT>0&&!g.hold&&/mastoid —/.test(g.say))bubble(c,g.say,cx,90,{bg:C.amber});}};
+  return g;}};
+
+/* --- mCTSIB --- */
+TESTS.ctsib={name:'Modified CTSIB',make(){
+  const F=CASE.F,conds=[{n:'Firm surface, eyes open',foam:false,ec:false},{n:'Firm surface, eyes closed',foam:false,ec:true},{n:'Foam, eyes open',foam:true,ec:false},{n:'Foam, eyes closed',foam:true,ec:true}];
+  const g={ci:0,foam:false,ec:false,run:false,t:0,hand:[560,300],follow:false,guardT:0,guardN:0,res:[],fall:null,missed:0,say:'',sayT:0,setupErr:0,kh:{},keys:['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'],padLabels:{ArrowLeft:'Hand left',ArrowRight:'Hand right',ArrowUp:'Hand up',ArrowDown:'Hand down'},
+    init(){setPrompt('Feet together, arms crossed, 30 s per condition. <b>Set up each condition</b> with the buttons, <b>guard</b> close to the patient’s hips (the guard button, the arrow keys, or the mouse), then start the trial.');g.ui();},
+    ui(){const gb=btn('Guard at the patient’s hips',()=>{g.follow=!g.follow;g.ui();g.say=g.follow?'You are guarding at the hips.':'You stepped back from the patient.';g.sayT=1;},'',{id:'csG',pressed:g.follow});
+      if(g.ci>=4)return;if(g.run){setCtrl([el('p','muted',`Running condition ${g.ci+1}: ${conds[g.ci].n}. Keep guarding.`),row(gb)]);return;}
+      const c=conds[g.ci];setCtrl([el('p','',`Condition ${g.ci+1} of 4: <b>${c.n}</b>`),row(btn('Foam pad in place',()=>{g.foam=!g.foam;g.ui();},'',{id:'csF',pressed:g.foam}),btn('Cue: eyes closed',()=>{g.ec=!g.ec;g.ui();},'',{id:'csE',pressed:g.ec}),gb,btn('Start 30-second trial',()=>g.start(),'primary',{id:'csGo'}))]);},
+    start(){const c=conds[g.ci];if(c.foam!==g.foam||c.ec!==g.ec){g.setupErr++;g.say=`Set up condition ${g.ci+1} first: ${c.n.toLowerCase()}.`;g.sayT=2;return;}g.run=true;g.t=0;g.fall=null;g.ui();g.say=`Condition ${g.ci+1} started.`;g.sayT=1;},
+    pmove(x,y){if(!g.follow)g.hand=[x,y];},pdown(x,y){g.hand=[x,y];if(g.follow){g.follow=false;g.ui();}},
+    keydown(k){g.kh[k]=true;if(g.follow){g.follow=false;g.ui();}},keyup(k){g.kh[k]=false;},
+    hip(){const th=g.theta||0;return[300+Math.sin(th)*170,420-Math.cos(th)*170];},
+    update(dt){g.sayT-=dt;const v=300*dt;if(g.kh.ArrowLeft)g.hand[0]-=v;if(g.kh.ArrowRight)g.hand[0]+=v;if(g.kh.ArrowUp)g.hand[1]-=v;if(g.kh.ArrowDown)g.hand[1]+=v;g.hand=[clamp(g.hand[0],10,790),clamp(g.hand[1],10,470)];
+      if(g.follow){const[hx,hy]=g.hip();g.hand=[hx+34,hy];}
+      if(!g.run)return;g.t+=dt*5;const lim=F.ctsib[g.ci],amp=(1+g.ci*0.6)*F.ctAmp*(lim<30?1.4:1)*0.012;
+      if(g.fall==null){g.theta=amp*(Math.sin(RT*1.3)+0.6*Math.sin(RT*2.9+1));if(g.t>=lim&&lim<30){g.fall={t:0,dir:Math.random()<0.5?-1:1};g.say='The patient is losing balance!';g.sayT=1;}}
+      else{g.fall.t+=dt;g.theta+=g.fall.dir*dt*0.5;}
+      const[hx,hy]=g.hip(),d=Math.hypot(g.hand[0]-hx,g.hand[1]-hy);g.guardN+=dt;if(d<80)g.guardT+=dt;
+      if(g.fall&&g.fall.t>0.35){if(d<80){g.say=`Caught — patient steadied. Condition ${g.ci+1}: ${Math.round(lim)} s.`;}else{g.missed++;g.say=`Patient stepped out. You were too far to guard. Condition ${g.ci+1}: ${Math.round(lim)} s.`;}g.sayT=2;g.end(Math.round(lim));}
+      else if(g.t>=30&&!g.fall){g.say=`Condition ${g.ci+1}: held 30 s.`;g.sayT=1.5;g.end(30);}},
+    end(sec){g.run=false;g.res[g.ci]=sec;g.theta=0;g.ci++;g.foam=false;g.ec=false;if(g.ci<4)g.ui();else{const gp=g.guardT/Math.max(1,g.guardN),notes=[];if(gp<0.75)notes.push('Stay within arm’s reach of the hips the whole trial.');if(g.missed)notes.push('You were not in position when the patient lost balance.');if(g.setupErr)notes.push('Set up each condition before starting.');
+      finish('ctsib',{summary:`mCTSIB: ${g.res.map((s,i)=>`C${i+1} ${s} s`).join(' · ')}`,tech:100*gp-g.missed*15-g.setupErr*5,notes,obs:[],data:{res:g.res}});}},
+    desc(){const[hx,hy]=g.hip(),near=Math.hypot(g.hand[0]-hx,g.hand[1]-hy)<80;const c=conds[Math.min(3,g.ci)];
+      return `<p>Condition ${Math.min(4,g.ci+1)} of 4: ${c.n}. Set up now: foam ${g.foam?'in place':'not in place'}, eyes ${g.ec?'closed':'open'}.</p><p>${g.run?`Trial clock ${Math.min(30,Math.floor(g.t))} of 30 s. ${g.fall?'The patient is losing balance and stepping.':'The patient stands with '+((g.ci>=2||F.ctAmp>1.4)?'noticeable':'small')+' sway.'}`:'Trial not running.'} Your hand is ${near?'within guarding distance of the hips':'too far from the patient to guard'}.</p><p>Results so far: ${g.res.length?g.res.map((s,i)=>`condition ${i+1} ${s} s`).join(', '):'none'}.</p>`;},
+    draw(c){bg(c);c.fillStyle=C.floor;c.fillRect(0,420,W,60);const th=g.theta||0;
+      if(g.foam||(g.run&&conds[g.ci]&&conds[g.ci].foam)){c.fillStyle='#6e9a7c';rr(c,230,404,140,18,6);c.fill();}
+      c.save();c.translate(300,420);c.rotate(th);c.strokeStyle=C.gown;c.lineWidth=26;c.lineCap='round';c.beginPath();c.moveTo(0,-4);c.lineTo(0,-170);c.stroke();c.strokeStyle=C.gown;c.lineWidth=40;c.beginPath();c.moveTo(0,-180);c.lineTo(0,-280);c.stroke();
+      c.strokeStyle=C.skin;c.lineWidth=12;c.beginPath();c.moveTo(-26,-250);c.lineTo(24,-230);c.moveTo(26,-250);c.lineTo(-24,-230);c.stroke();
+      c.fillStyle=C.skin;c.beginPath();c.arc(0,-318,30,0,7);c.fill();c.fillStyle=C.hair;c.beginPath();c.arc(0,-326,30,Math.PI,0);c.fill();
+      if(g.ec){c.strokeStyle='#4e3324';c.lineWidth=3;c.beginPath();c.moveTo(-14,-318);c.lineTo(-4,-318);c.moveTo(4,-318);c.lineTo(14,-318);c.stroke();}else{c.fillStyle='#222';c.beginPath();c.arc(-9,-318,3,0,7);c.arc(9,-318,3,0,7);c.fill();}
+      c.fillStyle='#8a6a3a';c.fillRect(-24,-176,48,10);c.restore();
+      const[hx,hy]=g.hip();c.strokeStyle=C.green;c.lineWidth=1.5;c.setLineDash([4,6]);c.beginPath();c.arc(hx,hy,80,0,7);c.stroke();c.setLineDash([]);
+      c.fillStyle=C.hand;c.beginPath();c.arc(g.hand[0],g.hand[1],14,0,7);c.fill();label(c,'your hand',g.hand[0],g.hand[1]+28,C.muted,'center');
+      T(c,'mCTSIB',520,50,{f:FD,w:700,size:26,c:C.amber});conds.forEach((cd,i)=>{const y=86+i*30;T(c,`C${i+1}  ${cd.n}`,520,y,{f:FM,size:12,c:i===g.ci?C.text:C.muted});T(c,g.res[i]!=null?`${g.res[i]} s`:'—',780,y,{a:'right',f:FM,size:12,w:600,c:g.res[i]!=null&&g.res[i]<30?C.coral:C.green});});
+      if(g.run)progress(c,520,230,260,g.t/30,`Trial clock ${Math.min(30,Math.floor(g.t))} / 30 s`,C.cyan);
+      if(g.sayT>0&&/Caught|stepped|losing/.test(g.say))bubble(c,g.say.split('.')[0]+'.',520,300,{bg:C.amber});}};
+  return g;}};
+
+/* --- FGA head-turn walk --- */
+TESTS.fga={name:'Gait with head turns (FGA)',make(){
+  const F=CASE.F,X0=60,X1=740,ppm=(X1-X0)/6,yc=250;const marks=[{m:1.5,dir:'R'},{m:3,dir:'L'},{m:4.5,dir:'R'}];
+  const g={phase:'ready',px:X0,py:yc,hand:[X0,yc+70],follow:false,t:0,cue:{},guardT:0,gN:0,head:0,ht:0,keys:['ArrowLeft','ArrowRight'],padLabels:{ArrowLeft:'Cue: look LEFT',ArrowRight:'Cue: look RIGHT'},say:'',sayT:0,bad:0,
+    init(){setPrompt('Horizontal head turns over 6 m. Guard beside the patient (the guard button, or move the mouse). At each sign, give the cue with ◀ / ▶ to match it (“look right,” “look left”). The patient turns their head and keeps walking.');g.ui();},
+    ui(){setCtrl(row(btn('Walk beside the patient to guard',()=>{g.follow=!g.follow;g.ui();},'',{id:'fgG',pressed:g.follow}),g.phase==='ready'?btn('Start walk',()=>{g.phase='walk';g.ui();g.say='Walk started.';g.sayT=1;},'primary',{id:'fgGo'}):null));},
+    pmove(x,y){if(!g.follow)g.hand=[x,y];},pdown(x,y){g.hand=[x,y];if(g.follow){g.follow=false;g.ui();}},
+    keydown(k,rep){if(rep||g.phase!=='walk')return;const dir=k==='ArrowRight'?'R':'L',m=(g.px-X0)/ppm;const mk=marks.find(q=>Math.abs(q.m-m)<0.6&&!g.cue[q.m]);
+      if(!mk||mk.dir!==dir){g.bad++;g.say=!mk?'Cue at the signs.':'Wrong direction for this sign.';g.sayT=1.4;return;}g.cue[mk.m]=true;g.head=dir==='R'?1:-1;g.ht=1.3;g.say=`You cue “look ${sw(dir)}.” The patient turns their head.`;g.sayT=1;},
+    update(dt){g.sayT-=dt;if(g.follow)g.hand=[g.px,g.py+55];if(g.phase!=='walk')return;g.t+=dt;const v=ppm*0.9*F.fga.speed*(g.ht>0?0.75:1);g.px+=v*dt;g.ht-=dt;if(g.ht<=0)g.head=0;
+      const m=(g.px-X0)/ppm,mk=marks.find(q=>Math.abs(q.m-m)<0.6&&!g.cue[q.m]);if(mk&&g._near!==mk.m){g._near=mk.m;g.say=`At the ${mk.m} m sign: LOOK ${mk.dir==='R'?'RIGHT':'LEFT'}.`;g.sayT=1.2;}
+      const tgt=yc+F.fga.dev*(g.ht>0?55:12)+Math.sin(g.t*3.1)*F.fga.wob*14+Math.sin(g.t*1.7)*F.fga.wob*10;g.py+=(tgt-g.py)*Math.min(1,dt*2);
+      const d=Math.hypot(g.hand[0]-g.px,g.hand[1]-g.py);g.gN+=dt;if(d<90)g.guardT+=dt;
+      if(g.px>=X1){g.phase='done';const missed=marks.filter(q=>!g.cue[q.m]).length,gp=g.guardT/Math.max(0.1,g.gN),notes=[];if(missed)notes.push(`You missed ${missed} head-turn cue${missed>1?'s':''}.`);if(gp<0.75)notes.push('Stay within guarding distance.');
+        finish('fga',{summary:`${F.fga.turn} Full FGA: ${F.fga.score}/30${F.fga.score<=22?' (≤22: increased fall risk)':''}`,tech:100*gp-missed*15-g.bad*5,notes,obs:[],data:{score:F.fga.score}});}},
+    desc(){const m=(g.px-X0)/ppm,next=marks.find(q=>!g.cue[q.m]&&q.m>m-0.6),d=Math.hypot(g.hand[0]-g.px,g.hand[1]-g.py),dev=g.py-yc;
+      return `<p>${g.phase==='ready'?'The patient is at the start of the 6 m walkway.':`The patient has walked ${Math.max(0,m).toFixed(1)} of 6 m${g.head?`, head turned to the ${g.head>0?'right':'left'}`:''}.`} ${next?`Next sign at ${next.m} m: LOOK ${next.dir==='R'?'RIGHT':'LEFT'}.`:'No signs left.'}</p><p>${g.phase==='walk'?(Math.abs(dev)>25?`The patient is drifting out of the walkway toward their ${dev>0?'right':'left'}.`:Math.abs(dev)>10?`The patient is veering slightly toward their ${dev>0?'right':'left'}.`:'The patient keeps a fairly straight path.'):''} Your hand is ${d<90?'beside the patient, guarding':'too far away to guard'}.</p>`;},
+    draw(c){bg(c);c.fillStyle=C.floor;c.fillRect(X0-20,yc-110,X1-X0+40,220);c.strokeStyle=C.amber;c.lineWidth=2;c.beginPath();c.moveTo(X0,yc-17);c.lineTo(X1,yc-17);c.moveTo(X0,yc+17);c.lineTo(X1,yc+17);c.stroke();
+      for(let m=0;m<=6;m++){T(c,`${m} m`,X0+m*ppm,yc+128,{a:'center',f:FM,size:11,c:C.muted});}
+      marks.forEach(q=>{const x=X0+q.m*ppm;c.fillStyle=g.cue[q.m]?C.green:C.cyan;rr(c,x-34,yc-150,68,26,5);c.fill();T(c,q.dir==='R'?'LOOK RIGHT':'LOOK LEFT',x,yc-132,{a:'center',f:FM,size:10.5,w:600,c:'#0d151c'});c.strokeStyle='#4f8a9c';c.setLineDash([3,4]);c.beginPath();c.moveTo(x,yc-124);c.lineTo(x,yc+110);c.stroke();c.setLineDash([]);});
+      c.save();c.translate(g.px,g.py);c.rotate(Math.PI/2);drawTop(c,0,0,18,g.head*70,{labels:false});c.restore();
+      c.fillStyle=C.hand;c.beginPath();c.arc(g.hand[0],g.hand[1],12,0,7);c.fill();
+      label(c,'TOP VIEW · walking → (patient’s right is toward the bottom)',X0,40,C.muted);label(c,'12-inch walkway',X1,yc-24,C.muted,'right');}};
+  return g;}};
+
+/* --- Positional engine --- */
+function posEnv(p,t){if(!p||p.kind==='none'||t<p.latency)return 0;const u=t-p.latency;if(p.kind==='can'){const tp=p.dur/6,v=(u/tp)*Math.exp(1-u/tp);return u>p.dur||v<0.05?0:v;}return Math.min(1,0.25+u/1.2);}
+function sideView(c,x,y,trunk,ext,yaw,lbl){
+  c.fillStyle=C.mat;rr(c,x,y,430,26,4);c.fill();c.fillStyle='#22465a';c.fillRect(x+20,y+26,12,60);c.fillRect(x+400,y+26,12,60);
+  const rot=(vx,vy,a)=>{a*=Math.PI/180;return[vx*Math.cos(a)+vy*Math.sin(a),-vx*Math.sin(a)+vy*Math.cos(a)];};
+  const hip=[x+160,y-10];c.strokeStyle='#3b5f74';c.lineWidth=24;c.lineCap='round';c.beginPath();c.moveTo(...hip);c.lineTo(x+390,y-10);c.stroke();
+  const tv=rot(0,-1,trunk),sh=[hip[0]+tv[0]*125,hip[1]+tv[1]*125];c.strokeStyle=C.gown;c.lineWidth=34;c.beginPath();c.moveTo(...hip);c.lineTo(...sh);c.stroke();
+  const hv=rot(0,-1,trunk+ext),hc=[sh[0]+hv[0]*44,sh[1]+hv[1]*44],fv=rot(1,0,trunk+ext);
+  c.fillStyle=C.skin;c.beginPath();c.arc(...hc,25,0,7);c.fill();c.fillStyle=C.hair;c.beginPath();c.arc(hc[0]-fv[0]*6,hc[1]-fv[1]*6,24,Math.atan2(-fv[1],-fv[0])-1.6,Math.atan2(-fv[1],-fv[0])+1.6);c.fill();
+  c.fillStyle=C.skin;c.beginPath();c.arc(hc[0]+fv[0]*26,hc[1]+fv[1]*26,6,0,7);c.fill();
+  if(ext>0.5){c.strokeStyle=C.amber;c.lineWidth=1.5;c.setLineDash([4,4]);c.beginPath();c.moveTo(sh[0],sh[1]);c.lineTo(sh[0]+tv[0]*90,sh[1]+tv[1]*90);c.stroke();c.setLineDash([]);}
+  if(lbl)T(c,lbl,x+215,y+110,{a:'center',f:FM,size:11,c:C.muted});
+}
+function endView(c,cx,cy,roll,hyaw){c.fillStyle=C.mat;rr(c,cx-170,cy+70,340,24,4);c.fill();
+  c.save();c.translate(cx,cy+70);c.rotate(roll*Math.PI/180);c.fillStyle=C.gown;c.beginPath();c.ellipse(0,-34,120,34,0,0,7);c.fill();c.restore();
+  const a=(roll+hyaw)*Math.PI/180,bc=[cx+Math.sin(roll*Math.PI/180)*55,cy+70-34-Math.cos(roll*Math.PI/180)*30-40];
+  c.save();c.translate(...bc);c.rotate(a);c.fillStyle=C.skin2;c.beginPath();c.ellipse(-44,0,8,15,0,0,7);c.ellipse(44,0,8,15,0,0,7);c.fill();c.fillStyle=C.skin;c.beginPath();c.arc(0,0,44,0,7);c.fill();c.fillStyle=C.skin;c.beginPath();c.moveTo(-9,-42);c.lineTo(0,-58);c.lineTo(9,-42);c.fill();
+  c.fillStyle='#222';c.beginPath();c.arc(-15,-30,4,0,7);c.arc(15,-30,4,0,7);c.fill();label(c,'R',38,4,'#3a2418','center');label(c,'L',-38,4,'#3a2418','center');c.restore();
+  label(c,'VIEW FROM THE HEAD OF THE BED · pt RIGHT on your right',cx,cy+120,C.muted,'center');}
+
+function makePositional(kind){
+  const F=CASE.F,names={dh:'Dix-Hallpike',sl:'Side-lying test',roll:'Supine roll test'};
+  const g={phase:'pick',side:null,yaw:0,trunk:0,ext:0,roll:0,flex:0,clk:0,keys:[],t0:null,paused:0,pens:[],speak:'',
+    init(){g.pickUI();},
+    prev(){return(S.results[kind]&&S.results[kind].sides)||{};},
+    pickUI(){const done=g.prev();g.phase='pick';g.keys=[];setPad([]);g.yaw=0;g.trunk=0;g.ext=0;g.roll=0;g.clk=0;
+      setPrompt(kind==='dh'?'Long sitting. Choose the side to test. You’ll <b>rotate the head 45° toward that side</b>, bring the patient back quickly, and extend the neck <b>20–30°</b> over the edge of the mat.':kind==='sl'?'Sitting at the edge of the mat. Choose the side to test. You’ll <b>rotate the head 45° away</b> from that side and bring the patient quickly onto it.':'Supine. First set the neck in <b>20–30° of flexion</b> (▲ ▼ or the buttons), then roll the head <b>90°</b> to one side, hold, return to center, and repeat to the other side.');
+      if(kind==='roll'){g.phase='flex';g.keys=['ArrowUp','ArrowDown'];g.padLabels={ArrowUp:'More flexion',ArrowDown:'Less flexion'};setPad(g.keys);
+        setCtrl(row(btn('Increase neck flexion 5°',()=>g.adjFlex(5),'',{id:'pfU'}),btn('Decrease neck flexion 5°',()=>g.adjFlex(-5),'',{id:'pfD'}),btn('Confirm neck flexion',()=>{if(g.flex<15||g.flex>35){g.pens.push('Neck flexion should be about 20–30° to bring the horizontal canals into the plane of rotation.');}g.turnUI();},'primary',{id:'pfOK'})));return;}
+      setCtrl(row(btn(`Test patient’s RIGHT${done.R?' (done)':''}`,()=>g.begin('R'),'primary',{id:'ptR'}),btn(`Test patient’s LEFT${done.L?' (done)':''}`,()=>g.begin('L'),'primary',{id:'ptL'})));},
+    adjFlex(d){g.flex=clamp(g.flex+d,0,45);g.say=`Neck flexion ${g.flex}°.`;g.sayT=0.6;},
+    turnUI(){g.phase='turn';g.keys=['ArrowLeft','ArrowRight'];g.padLabels={ArrowLeft:'Roll head to pt LEFT',ArrowRight:'Roll head to pt RIGHT'};setPad(g.keys);g.yaw=0;g.clk=0;const done=g.prev();
+      setCtrl(row(btn('Roll head 10° toward the patient’s left',()=>g.stepYaw(-10),'',{id:'prL'}),btn('Roll head 10° toward the patient’s right',()=>g.stepYaw(10),'',{id:'prR'}),btn('Start observing',()=>{if(Math.abs(g.yaw)<80||Math.abs(g.yaw)>100){g.say=`Roll the head to 80–100° first. It is at ${Math.abs(Math.round(g.yaw))}°.`;g.sayT=1.8;return;}g.side=g.yaw>0?'R':'L';g.observeUI();},'primary',{id:'prGo'})));
+      setPrompt(`Roll the head toward the patient’s left or right: hold <b>◀</b> or <b>▶</b>, use the 10° buttons, or drag on the picture. When the gauge is green (<b>80–100°</b>), press <b>Start observing</b>. ${done.R?'Right side done. ':''}${done.L?'Left side done.':''}`);},
+    stepYaw(d){g.yaw=clamp(Math.round(g.yaw+d),-110,110);g.say=`Head ${Math.abs(g.yaw)}° toward the patient’s ${R2(g.yaw||1)}.`;g.sayT=0.6;},
+    begin(sd){g.side=sd;g.phase='rotate';g.keys=['ArrowLeft','ArrowRight'];g.padLabels={ArrowLeft:'Rotate 5° to pt LEFT',ArrowRight:'Rotate 5° to pt RIGHT'};setPad(g.keys);const tgt=kind==='dh'?(sd==='R'?45:-45):(sd==='R'?-45:45);g.tgt=tgt;
+      setPrompt(`Rotate the head <b>45° ${kind==='dh'?'toward':'away from'}</b> the patient’s ${sw(sd)}: tap ◀ ▶ or use the buttons (5° steps), or drag on the picture. The gauge turns green at 40–50°. Then confirm.`);
+      setCtrl(row(btn('Rotate head 5° toward the patient’s left',()=>g.rot(-5),'',{id:'rtL'}),btn('Rotate head 5° toward the patient’s right',()=>g.rot(5),'',{id:'rtR'}),btn('Confirm head rotation',()=>{if(Math.abs(g.yaw-g.tgt)>12){g.pens.push(`Head rotation was ${Math.round(Math.abs(g.yaw))}°; aim for 45°.`);}if(Math.sign(g.yaw)!==Math.sign(g.tgt)){g.pens.push('Rotated the wrong direction for this test.');}g.lowerUI();},'primary',{id:'rtOK'})));},
+    rot(d){g.yaw=clamp(g.yaw+d,-90,90);g.say=`Head ${Math.abs(g.yaw)}° toward the patient’s ${R2(g.yaw||1)}.`;g.sayT=0.6;},
+    lowerUI(){g.phase='lower';g.t0=null;g.tDown=null;g.paused=0;const k=kind==='dh'?'ArrowDown':g.side==='R'?'ArrowRight':'ArrowLeft';g.lk=k;g.keys=[k];g.padLabels={[k]:kind==='dh'?'Hold: lower patient':`Hold: lower onto pt ${g.side==='R'?'RIGHT':'LEFT'} side`};setPad(g.keys);setCtrl([]);
+      setPrompt(kind==='dh'?'Press and <b>hold ▼</b> (or hold the button with Space or the mouse) to bring the patient back quickly in one motion. Keep holding — the neck then extends slowly over the edge. <b>Release when the gauge turns green (20–30°)</b>.':`Press and <b>hold ${k==='ArrowRight'?'▶':'◀'}</b> (or hold the button) to bring the patient quickly onto their ${sw(g.side)} side in one motion.`);
+      focusEl($('#pad-'+k));},
+    pdown(x){if(g.phase==='rotate'||g.phase==='turn'){g.dx0=x;g.y0=g.yaw;}},pmove(x){if((g.phase==='rotate'||g.phase==='turn')&&g.dx0!=null)g.yaw=clamp(Math.round(g.y0+(x-g.dx0)*0.4),-90,90);},pup(){g.dx0=null;},
+    keydown(k,rep){if(g.phase==='rotate'){g.rot(k==='ArrowRight'?5:-5);}
+      else if(g.phase==='flex'){g.adjFlex(k==='ArrowUp'?5:-5);}
+      else if(g.phase==='lower'&&k===g.lk){g.hold=true;if(g.t0==null)g.t0=RT;}
+      else if(g.phase==='adjust'){g.ext=clamp(g.ext+(k==='ArrowDown'?2:-2),0,45);g.say=`Neck extension ${g.ext}°.`;g.sayT=0.6;}
+      else if(g.phase==='turn'&&!rep){g.hold=k;g.tdir=k==='ArrowRight'?1:-1;}},
+    keyup(k){if(g.phase==='lower'&&k===g.lk){g.hold=false;
+        if(kind==='dh'){if(g.trunk<89){g.paused++;}else{g.afterLower();}}else{if(g.roll<89)g.paused++;else g.afterLower();}}
+      else if(g.phase==='turn'&&g.hold===k){g.hold=null;g.say=`Head ${Math.abs(Math.round(g.yaw))}° toward the patient’s ${R2(g.yaw||1)}.`;g.sayT=0.6;}},
+    afterLower(){const tt=g.tDown??(RT-g.t0);if(tt>1.2||g.paused)g.pens.push('Bring the patient down in one quick, continuous motion.');g.ext=Math.round(g.ext);
+      if(kind==='dh'&&(g.ext<20||g.ext>30)){g.phase='adjust';g.keys=['ArrowUp','ArrowDown'];g.padLabels={ArrowUp:'Less extension',ArrowDown:'More extension'};setPad(g.keys);if(Math.abs(g.ext-25)>10)g.pens.push(`Extension was ${Math.round(g.ext)}°; target 20–30°.`);
+        setPrompt('Fine-tune extension with ▲ ▼ or the buttons (2° steps) until the gauge is green, then start observing.');
+        setCtrl(row(btn('Increase extension 2°',()=>{g.ext=clamp(g.ext+2,0,45);g.say=`Neck extension ${g.ext}°.`;g.sayT=0.6;},'',{id:'exU'}),btn('Decrease extension 2°',()=>{g.ext=clamp(g.ext-2,0,45);g.say=`Neck extension ${g.ext}°.`;g.sayT=0.6;},'',{id:'exD'}),btn('Start observing',()=>{if(g.ext<20||g.ext>30){g.say=`Extension must be 20–30° before you observe. It is ${g.ext}°.`;g.sayT=1.8;return;}g.observeUI();},'primary',{id:'exGo'})));focusEl($('#exU'));return;}
+      g.observeUI();},
+    observeUI(){g.phase='obs';g.clk=0;g.ct=0;g.keys=[];setPad([]);g.P=F.pos(kind,g.side);g.nOn=false;g._h30=false;g._rv=false;
+      if(g.P.kind==='can'){const n=S.posN[g.side]||0;S.posN[g.side]=n+1;g.fat=n;if(n)g.P={...g.P,amp:g.P.amp*Math.pow(0.6,n)};}
+      setPrompt('<b>Hold the position and watch the goggle feed</b> (or read the description). Note when nystagmus starts on the clinic clock, its direction, any torsion, and how long it lasts. Hold at least 30 s.');
+      g.upBtn=btn(kind==='roll'?'Return head to center':'Return patient to sitting',()=>{if(g.clk<30){g.say=`Hold at least 30 s on the clinic clock. It reads ${fmtClock(g.clk)}.`;g.sayT=1.8;return;}g.sitUp();},'primary',{id:'posUp'});setCtrl(row(g.upBtn));focusEl(g.upBtn);g.say='Patient in position. Observing.';g.sayT=1;},
+    upEnv(){return Math.sin(Math.PI*clamp((g.ut-0.9)/2.4,0,1))*0.55*(g.P.amp||0);},
+    upSpec(){const p=g.P;return{...p.spec,v:-p.spec.v,tor:-p.spec.tor,amp:g.upEnv()};},
+    sitUp(){if(kind!=='roll'&&g.P.kind==='can'){g.phase='up';g.ut=0;g.keys=[];setPad([]);setCtrl([]);setPrompt('<b>Returning to sitting.</b> Keep watching the eyes on the way up.');g.say='Returning the patient to sitting.';g.sayT=1;}else g.recordUI();},
+    recordUI(){g.phase='rec';setPrompt('Record what you saw <b>in the test position</b>.');const p=g.P,env=p.kind!=='none';const qs=[];
+      if(kind==='roll'){const down=g.side;const toward=p.spec&&env?((p.spec.h>0?'R':'L')===down?'geo':'apo'):'none';
+        qs.push({id:'d',short:'Direction',q:'Fast phase direction:',options:[['R','Right-beating'],['L','Left-beating'],['up','Up-beating'],['down','Down-beating'],['none','None']],correct:env?dirLabel({...p.spec,amp:1}):'none'});
+        qs.push({id:'g',short:'Re: ground',q:`With the ${sw(down)} ear down, the fast phase beat…`,options:[['geo','Toward the ground (geotropic)'],['apo','Away from the ground (apogeotropic)'],['none','No horizontal nystagmus']],correct:p.spec&&env&&p.spec.h?toward:'none'});
+        qs.push({id:'i',short:'Intensity',q:'Intensity compared with what you’d call strong:',options:[['strong','Strong'],['weak','Weak / milder'],['none','None']],correct:env?(p.amp>=0.7?'strong':'weak'):'none'});}
+      else{qs.push({id:'v',short:'Vertical',q:'Vertical component:',options:[['up','Up-beating'],['down','Down-beating'],['none','None']],correct:env&&p.spec.v?(p.spec.v>0?'up':'down'):'none'});
+        qs.push({id:'t',short:'Torsion',q:'Torsion (top pole fast phase toward…):',options:[['R','Patient’s RIGHT ear'],['L','Patient’s LEFT ear'],['none','No torsion']],correct:env&&p.spec.tor?(p.spec.tor>0?'R':'L'):'none'});}
+      qs.push({id:'o',short:'Onset',q:'Onset:',options:[['latent','Latent (a few seconds’ delay)'],['immediate','Immediate'],['none','No nystagmus']],correct:!env?'none':p.kind==='can'?'latent':'immediate'});
+      qs.push({id:'u',short:'Duration',q:'Duration:',options:[['lt','Less than 1 minute'],['gt','Longer than 1 minute / persisted while held'],['none','No nystagmus']],correct:!env?'none':p.kind==='can'?'lt':'gt'});
+      ask(qs,obs=>{const all=Object.assign({},g.prev());all[g.side]={obs,pens:[...g.pens]};const sides=Object.keys(all).sort().reverse();
+        const sum=sides.map(sd=>`${sd==='R'?'Right':'Left'}: ${all[sd].obs.filter(o=>o.v!=='none').map(o=>o.said.split(' (')[0].toLowerCase()).join(', ')||'negative'}`).join(' | ');
+        const pens=[].concat(...sides.map(sd=>all[sd].pens));const ob=[].concat(...sides.map(sd=>all[sd].obs.map(o=>({...o,short:`${sd} ${o.short}`}))));
+        if(sides.length<2)pens.push(`Test the ${sides[0]==='R'?'left':'right'} side too — comparison matters.`);
+        finish(kind,{summary:`${names[kind]} — ${sum}`,tech:100-pens.length*12,notes:[...new Set(pens)],obs:ob,sides:all,again:sides.length<2?[`Test the other side (${names[kind]})`,()=>{G=makePositional(kind);G.id=kind;G.init();if(kind==='roll')G.turnUI();else G.begin(sides[0]==='R'?'L':'R');setPad(G.keys);focusEl($('#tTitle'));}]:null});
+        g.pens=[];},`${names[kind]} — ${g.side==='R'?'patient’s right':'patient’s left'}`);},
+    update(dt){g.sayT=(g.sayT||0)-dt;
+      if(g.phase==='lower'&&g.hold){if(kind==='dh'){if(g.trunk<90){g.trunk=Math.min(90,g.trunk+dt*150);if(g.trunk>=90){g.tDown=RT-g.t0;g.say='Patient supine. Neck extending.';g.sayT=1;}}else{g.ext=Math.min(45,g.ext+dt*12);const e=Math.round(g.ext);if(e!==g._e&&e%5===0){g._e=e;g.say=`Extension ${e}°.`;g.sayT=0.5;}}}else{g.roll=Math.min(90,g.roll+dt*150);if(g.roll>=90&&g.tDown==null)g.tDown=RT-g.t0;}}
+      if(g.phase==='turn'&&g.hold){g.yaw=clamp(g.yaw+g.tdir*dt*120,-110,110);}
+      if(g.phase==='up'){g.ut+=dt;if(kind==='dh'){g.trunk=Math.max(0,90-g.ut*75);g.ext=Math.max(0,g.ext-dt*30);}else g.roll=Math.max(0,90-g.ut*75);
+        if(g.upEnv()>0.1&&!g._rv){g._rv=true;g.say=`Sitting up: the nystagmus reverses briefly. ${nysDesc(g.upSpec())}`;g.sayT=3;}if(g.ut>3.6)g.recordUI();}
+      if(g.phase==='obs'){g.ct+=dt;g.clk+=dt*4;if(g.clk>=30&&!g._h30){g._h30=true;g.say='30 seconds held on the clinic clock.';g.sayT=1.5;}const p=g.P,e=posEnv(p,g.clk)*(p.amp||0);
+        if(e>0.06&&!g.nOn){g.nOn=true;g.say=`Clinic clock ${fmtClock(g.clk)}: nystagmus begins${g.fat?', weaker than the first time this side was tested':''}. ${nysDesc({...p.spec,amp:e})}`;g.sayT=3;}
+        else if(e<=0.06&&g.nOn&&p.kind==='can'&&g.clk>p.latency+2){g.nOn=false;g.say=`Clinic clock ${fmtClock(g.clk)}: the nystagmus has stopped.`;g.sayT=2;}
+        g.speak=CASE.id==='stroke'?(g.clk>2?'Everything’s moving, but no worse than before.':''):e>0.6?'Whoa — the room is spinning!':e>0.2?'I’m dizzy… it’s spinning a little.':g.clk>p.latency+(p.dur||0)&&p.kind==='can'?'It’s settling down now.':g.clk>8?'I feel okay.':'';}},
+    posText(){return kind==='roll'?`supine with the head turned to the patient’s ${sw(g.side)}, ${sw(g.side)} ear down`:kind==='dh'?`supine, head hanging and turned to the patient’s ${sw(g.side)}`:`lying on the patient’s ${sw(g.side)} side, head turned away`;},
+    desc(){const ph=g.phase;
+      if(ph==='up')return `<p>You are bringing the patient back up to sitting.</p><p>${nysDesc(g.upSpec())}</p>`;
+      if(ph==='obs'||ph==='rec'){const p=g.P,am=posEnv(p,g.clk)*(p.amp||0);return `<p>Patient ${g.posText()}. Clinic clock ${fmtClock(g.clk)} (runs 4× real time; minimum hold 30 s).${g.fat&&ph==='obs'?' This side has been provoked before in this visit.':''}</p><p>${nysDesc(p.spec?{...p.spec,amp:am}:null)}${p.spec&&p.spec.tor&&p.spec.v&&am>0.06?` The twist is easiest to see in the patient’s ${sw(g.side)} eye, the one nearer the ground. The vertical beat is larger in the other eye.`:''}</p>${g.speak?`<p>Patient says: “${g.speak}”</p>`:''}`;}
+      if(ph==='pick')return `<p>The patient is ${kind==='dh'?'in long sitting on the mat':'sitting at the edge of the mat'}. Choose a side to test.</p>`;
+      if(ph==='flex')return `<p>The patient is supine. Neck flexion: ${g.flex}° (target 20–30°).</p>`;
+      if(ph==='turn')return `<p>Supine, neck flexed ${g.flex}°. Head rolled ${Math.abs(Math.round(g.yaw))}° toward the patient’s ${R2(g.yaw||1)} (target 80–100°).</p>`;
+      if(ph==='rotate')return `<p>Head rotated ${Math.abs(Math.round(g.yaw))}° toward the patient’s ${R2(g.yaw||1)}. Target: 45° ${kind==='dh'?'toward':'away from'} the patient’s ${sw(g.side)}.${g.yaw&&Math.sign(g.yaw)!==Math.sign(g.tgt)?' This is the wrong direction.':''}</p>`;
+      if(ph==='lower'||ph==='adjust')return kind==='dh'?`<p>Trunk lowered ${Math.round(g.trunk)}° of 90°. Neck extension ${Math.round(g.ext)}° (target 20–30°). Head rotation ${Math.abs(Math.round(g.yaw))}°.</p>`:`<p>Patient rolled ${Math.round(g.roll)}° of 90° onto the ${sw(g.side)} side.</p>`;
+      return '';},
+    draw(c){bg(c);const sdv=kind==='sl'?g.side==='R'?1:-1:1;
+      if(g.phase==='obs'||g.phase==='rec'||g.phase==='up'){const p=g.P,am=posEnv(p,g.clk)*(p.amp||0),spc=g.phase==='up'?g.upSpec():(p.spec?{...p.spec,amp:am}:null),e=nys(spc,RT);
+        let eR=e,eL=e;if(spc&&spc.tor&&spc.v){const dn=g.side==='R';eR={x:e.x,y:e.y*(dn?0.8:1.15),r:e.r*(dn?1.2:0.75)};eL={x:e.x,y:e.y*(dn?1.15:0.8),r:e.r*(dn?0.75:1.2)};}
+        drawEyes(c,250,30,530,246,eR,eL,{ir:true,clock:g.clk,note:g.phase==='up'?'Returning to sitting':kind==='roll'?`Head turned to pt ${g.side==='R'?'RIGHT':'LEFT'} · ${g.side==='R'?'RIGHT':'LEFT'} ear down`:kind==='dh'?`Head hanging, turned to pt ${g.side==='R'?'RIGHT':'LEFT'}`:`Lying on pt ${g.side==='R'?'RIGHT':'LEFT'} side, head turned away`});
+        c.save();c.translate(20,60);c.scale(0.5,0.5);if(kind==='dh')sideView(c,0,180,g.phase==='up'?g.trunk:90,g.ext,g.yaw);else endView(c,200,120,kind==='sl'?g.roll*sdv:0,g.yaw);c.restore();
+        drawTrace(c,250,284,530,80);
+        if(g.phase==='obs')cine(c,g.ct,`${names[kind].toUpperCase()} · OBSERVE`);if(g.phase==='up')cine(c,g.ut,'RETURN TO SITTING');
+        progress(c,250,388,530,g.clk/30,'Minimum hold 30 s',g.clk>=30?C.green:C.amber);
+        if(g.speak)bubble(c,g.speak,130,300);T(c,'Clinic clock runs 4× real time',250,430,{f:FM,size:11,c:C.muted});return;}
+      if(kind==='dh'){sideView(c,190,300,g.trunk,g.ext,g.yaw,'SIDE VIEW');drawTop(c,110,110,34,g.yaw,{labels:true});label(c,'TOP VIEW (head)',110,175,C.muted,'center');
+        T(c,`Head rotation ${Math.abs(Math.round(g.yaw))}° toward pt ${g.yaw>=0?'RIGHT':'LEFT'}`,470,60,{f:FM,size:13,c:Math.abs(Math.abs(g.yaw)-45)<=10?C.green:C.text});
+        T(c,`Trunk ${Math.round(g.trunk)}°  ·  Neck extension ${Math.round(g.ext)}°`,470,86,{f:FM,size:13,c:g.ext>=20&&g.ext<=30?C.green:C.text});
+        if(g.phase==='rotate')gauge(c,560,130,210,Math.abs(g.yaw),90,40,50,'Rotation',g.tgt!=null&&Math.sign(g.yaw)!==Math.sign(g.tgt)&&g.yaw!==0);if(g.phase==='lower'||g.phase==='adjust')gauge(c,560,130,210,g.ext,45,20,30,'Neck extension');}
+      else if(kind==='sl'){endView(c,400,230,g.roll*sdv,g.yaw);if(g.phase==='rotate')gauge(c,560,40,210,Math.abs(g.yaw),90,40,50,'Rotation',g.tgt!=null&&Math.sign(g.yaw)!==Math.sign(g.tgt)&&g.yaw!==0);T(c,`Head rotation ${Math.abs(Math.round(g.yaw))}° toward pt ${g.yaw>=0?'RIGHT':'LEFT'}`,20,40,{f:FM,size:13,c:g.tgt!=null&&Math.abs(g.yaw-g.tgt)<=10?C.green:C.text});T(c,`Body roll ${Math.round(g.roll)}°`,20,64,{f:FM,size:13});}
+      else{endView(c,400,240,0,g.yaw);T(c,`Neck flexion ${g.flex}° (target 20–30)`,20,40,{f:FM,size:13,c:g.flex>=20&&g.flex<=30?C.green:C.text});T(c,`Head rotation ${Math.abs(Math.round(g.yaw))}° toward pt ${g.yaw>=0?'RIGHT':'LEFT'}`,20,64,{f:FM,size:13,c:Math.abs(Math.abs(g.yaw)-90)<=10?C.green:C.text});if(g.phase==='turn')gauge(c,560,60,210,Math.abs(g.yaw),110,80,100,`Head roll → pt ${g.yaw>=0?'RIGHT':'LEFT'}`);
+        if(g.phase==='flex'){c.save();c.translate(560,140);c.scale(0.5,0.5);sideView(c,0,140,90,-g.flex,0);c.restore();label(c,'SIDE VIEW · neck flexion',660,250,C.muted,'center');}}}};
+  return g;}
+TESTS.dh={name:'Dix-Hallpike',make:()=>makePositional('dh')};
+TESTS.sl={name:'Side-lying test',make:()=>makePositional('sl')};
+TESTS.roll={name:'Supine roll test',make:()=>makePositional('roll')};
+
+/* ================= DIAGNOSIS ================= */
+function renderDx(){
+  if(!CASE)return;G=null;const b=$('#dxBox');b.innerHTML='';
+  const h=el('h1','',`Your assessment: ${CASE.chart.name}`);h.id='dxH';h.tabIndex=-1;b.append(h);
+  b.append(el('p','muted',`Referral: dizziness and imbalance. Evaluate and treat. Use your notebook — it reflects what <i>you</i> recorded.`));
+  const A={},Q=(id,t,opts)=>{const f=el('fieldset','dxq');f.id='dxf-'+id;f.append(el('legend','',t));const r=el('div','opts');opts.forEach(([v,l],i)=>{const lab=el('label','opt');const x=document.createElement('input');x.type='radio';x.name='dx-'+id;x.value=v;x.id=`dx-${id}-${i}`;x.onchange=()=>{A[id]=v;};lab.append(x,document.createTextNode(l));r.append(lab);});f.append(r);b.append(f);};
+  Q('vest','1. Is this a vestibular problem?',[['yes','Yes'],['no','No']]);
+  Q('loc','2. Peripheral or central?',[['peripheral','Peripheral'],['central','Central']]);
+  Q('cat','3. Category of dysfunction',[['reduced','Reduced vestibular function'],['distorted','Distorted vestibular function'],['fluct','Fluctuating vestibular function'],['central','Central vestibular disorder']]);
+  Q('dx','4. Most likely diagnosis',DX_OPTS);
+  Q('side','5. Involved side',[['R','Right'],['L','Left'],['B','Bilateral'],['NA','Not applicable / central']]);
+  Q('action','6. What do you do next?',[['treat','Treat in PT'],['comanage','Treat in PT and co-manage with the physician'],['nonurgent','Non-urgent referral (ENT / neurotology) before PT'],['urgent','Urgent medical referral (ED / neurology) before PT']]);
+  const ev=el('fieldset','dxq');ev.id='dxf-ev';ev.append(el('legend','','7. Which findings most support your diagnosis? (choose 2–5)'));const evl=el('div','ev');const picks=new Set();
+  const done=Object.keys(S.results);if(!done.length)evl.append(el('p','muted','You haven’t recorded any findings yet.'));
+  done.forEach(id=>{const r=S.results[id];const l=el('label');const cb=document.createElement('input');cb.type='checkbox';cb.id='ev-'+id;cb.onchange=()=>{cb.checked?picks.add(id):picks.delete(id);};l.append(cb,el('span','',`<b>${TESTS[id].name}</b> — ${r.summary}${r.obs&&r.obs.length?`<br><i>${r.obs.map(o=>`${o.short}: ${o.said}`).join(' · ')}</i>`:''}`));evl.append(l);});
+  ev.append(evl);b.append(ev);
+  const msg=el('p','formmsg');msg.id='dxMsg';msg.setAttribute('aria-live','polite');
+  const sub=btn('Submit and see debrief',()=>{const miss=['vest','loc','cat','dx','side','action'].filter(k=>!A[k]);
+    if(miss.length||!picks.size){msg.textContent=miss.length?`Answer every question before submitting: ${miss.length} still unanswered.`:'Choose at least one supporting finding.';const f=miss.length?$(`#dxf-${miss[0]} input`):$('#dxf-ev input');if(f)f.focus();return;}
+    grade(A,[...picks]);},'primary',{id:'dxSubmit'});sub.setAttribute('aria-describedby','dxMsg');
+  b.append(row(sub,btn('Back to the exam',()=>{show('exam');toIdle();},'ghost',{id:'dxBack'})),msg);
+  show('dx');
+}
+function grade(A,picks){
+  const K=CASE.key,rows=[];let pts=0;
+  const add=(name,you,right,ok,w,note)=>{rows.push({name,you,right,ok,w,note});pts+=ok===true?w:ok==='half'?w/2:0;};
+  const L=(arr,v)=>(arr.find(x=>x[0]===v)||[,v])[1];
+  add('Vestibular?',A.vest==='yes'?'Yes':'No','Yes',A.vest===K.vest,5);
+  add('Peripheral vs central',SW2(A.loc),SW2(K.loc),A.loc===K.loc,10);
+  const CAT=[['reduced','Reduced'],['distorted','Distorted'],['fluct','Fluctuating'],['central','Central']];add('Category',L(CAT,A.cat),L(CAT,K.cat),A.cat===K.cat,10);
+  let dxOk=A.dx===K.dx;if(!dxOk&&((K.dx==='pc_can'&&A.dx==='pc_cup')||(K.dx==='hc_cup'&&A.dx==='hc_can')))dxOk='half';
+  add('Diagnosis',L(DX_OPTS,A.dx),L(DX_OPTS,K.dx),dxOk,20,dxOk==='half'?'Right canal, wrong mechanism — look again at onset and duration.':'');
+  const SIDES=[['R','Right'],['L','Left'],['B','Bilateral'],['NA','Not applicable']];const sideOk=K.side==='NA'?true:A.side===K.side;add('Side',L(SIDES,A.side),L(SIDES,K.side),sideOk,10);
+  const ACT=[['treat','Treat in PT'],['comanage','Treat + co-manage'],['nonurgent','Non-urgent referral'],['urgent','Urgent medical referral']];add('Next step',L(ACT,A.action),K.action.map(a=>L(ACT,a)).join(' or '),K.action.includes(A.action),15);
+  const hits=picks.filter(p=>K.keyTests.includes(p)).length,miss=picks.length-hits;const evS=clamp(Math.min(1,hits/K.need)-0.15*miss,0,1);
+  const allObs=[].concat(...Object.entries(S.results).map(([id,r])=>(r.obs||[]).map(o=>({...o,test:TESTS[id].name}))));
+  const obsS=allObs.length?allObs.filter(o=>o.ok).length/allObs.length:0;
+  const techs=Object.values(S.results).map(r=>r.tech),techS=techs.length?techs.reduce((a,b)=>a+b,0)/techs.length/100:0;
+  let total=pts+evS*10+obsS*10+techS*10;const safetyPen=S.flags.unsafePos?15:0;total=Math.round(clamp(total-safetyPen,0,100));
+  saveBest(CASE.id,total);
+  const missed=K.keyTests.filter(t=>!S.results[t]);
+  const gradeTxt=total>=90?'Ready for clinic':total>=75?'Solid — tighten the details':total>=60?'Developing':'Revisit the patterns';
+  const b=$('#dbBox');b.innerHTML='';
+  const h=el('h1','',`Debrief: ${CASE.chart.name}`);h.id='dbH';h.tabIndex=-1;b.append(h);
+  b.append(el('h2','','Score'));
+  const sc=el('div','score');sc.innerHTML=`<p style="margin:0"><span class="big">${total}</span><span class="vh"> out of 100</span><br><span class="grade">out of 100 · ${gradeTxt}</span></p>`;
+  const bars=el('ul','plain bars');[['Clinical reasoning',pts/70],['Supporting evidence',evS],['Observation accuracy',obsS],['Technique',techS]].forEach(([n,v])=>{bars.append(el('li','bar',`<span>${n}</span><span class="tr" aria-hidden="true"><i style="width:${Math.round(v*100)}%"></i></span><span class="v">${Math.round(v*100)}%</span>`));});
+  sc.append(bars);b.append(sc);
+  if(safetyPen)b.append(el('p','warn',`<b>Safety: minus 15 points.</b> You performed positional testing despite the red flags (D’s) from the history and safety screen. That position is a no-fly zone until the patient has been medically evaluated.`));
+  b.append(el('h2','','Your answers'));
+  const t=el('div','tbl');let hh='<table><caption class="vh">Your answers compared with the answer key</caption><thead><tr><th scope="col">Question</th><th scope="col">Your answer</th><th scope="col">Answer</th></tr></thead><tbody>';rows.forEach(r=>{hh+=`<tr><th scope="row" style="font-family:var(--f-body);font-size:13.5px;text-transform:none;letter-spacing:0;color:var(--text)">${r.name}</th><td class="${r.ok===true?'ok':r.ok==='half'?'':'no'}">${r.you}<span class="vh">${r.ok===true?' (correct)':r.ok==='half'?' (partly correct)':' (incorrect)'}</span>${r.note?`<br><span class="muted">${r.note}</span>`:''}</td><td>${r.right}</td></tr>`;});hh+='</tbody></table>';t.innerHTML=hh;b.append(t);
+  b.append(el('h2','','Teaching points'));
+  b.append(el('div','teach',`<p>${K.teach}</p><p style="margin-top:10px"><b>Next step:</b> ${K.next}</p>`));
+  if(missed.length)b.append(el('p','muted',`Key measures you didn’t perform: ${missed.map(m=>TESTS[m].name).join(', ')}.`));
+  if(allObs.length){b.append(el('h2','','What you saw vs. what was there'));const o=el('div','tbl');let s='<table><caption class="vh">Each recorded observation compared with the actual finding</caption><thead><tr><th scope="col">Test</th><th scope="col">Item</th><th scope="col">You recorded</th><th scope="col">Actual</th></tr></thead><tbody>';
+    allObs.forEach(x=>{s+=`<tr><td>${x.test}</td><td>${x.short}</td><td class="${x.ok?'ok':'no'}">${x.said}<span class="vh">${x.ok?' (correct)':' (incorrect)'}</span></td><td>${x.truth}</td></tr>`;});s+='</tbody></table>';o.innerHTML=s;b.append(o);}
+  const tn=[].concat(...Object.entries(S.results).map(([id,r])=>(r.notes||[]).map(n=>`<li><b>${TESTS[id].name}:</b> ${n}</li>`)));if(tn.length){b.append(el('h2','','Technique notes'));b.append(el('ul','muted',tn.join('')));}
+  b.append(row(btn('New visit with this patient (side re-randomized)',()=>startCase(CASE.id),'primary',{id:'dbAgain'}),btn('Back to the roster',()=>renderHome(),'',{id:'dbRoster'})));
+  show('debrief');setTimeout(()=>announce(`Score ${total} out of 100. ${gradeTxt}.`),400);
+}
+function SW2(v){return v==='peripheral'?'Peripheral':v==='central'?'Central':v;}
+
+$('#toRoster').onclick=()=>renderHome();
+renderHome(true);
+</script>
+</body></html>
